@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#182a36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="機能訓練実務ノート">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>機能訓練実務ノート</title>
+<style>
+:root{--ink:#182a36;--muted:#6b7280;--line:#e4e7eb;--bg:#f5f7f8;--green:#287653;--greenbg:#e4f1e9;--blue:#536ca8;--warn:#b97718;--red:#b54141}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:#1d2730}
+header{background:var(--ink);color:white;padding:20px 18px 16px}header small{color:#b7d0df;letter-spacing:.12em}header h1{margin:6px 0;font-size:24px}header p{margin:0;color:#d3dfe7;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px 14px 100px}
+input,select,textarea,button{font:inherit}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;color:inherit}textarea{min-height:85px;resize:vertical}
+button{border:0;border-radius:12px;padding:11px 14px;background:var(--ink);color:white;font-weight:600;cursor:pointer}button.secondary{background:white;color:var(--ink);border:1px solid var(--line)}button.green{background:var(--green)}button.red{background:#fff;color:var(--red);border:1px solid #e9caca}button.small{padding:7px 10px;font-size:13px}
+.search{margin:12px 0 14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button{flex:1;min-width:90px}.tabs button.active{background:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile,.card,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:14px}.tile{min-height:105px;text-align:left;color:var(--ink)}.tile .emoji{font-size:24px;display:block;margin-bottom:6px}.tile small{display:block;color:var(--muted);font-weight:400;margin-top:5px}
+.card{margin:10px 0}.card h3{margin:0 0 5px;font-size:17px}.card p{margin:5px 0;color:#4b5563;font-size:14px;line-height:1.5}.meta{font-size:12px;color:var(--muted)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#edf1f4;color:#40505c;font-size:12px}.pill.warn{background:#fff1db;color:#915c12}.pill.green{background:var(--greenbg);color:var(--green)}.pill.red{background:#fde9e9;color:var(--red)}
+h2{font-size:19px;margin:18px 0 10px}h3{font-size:16px}label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px} .muted{color:var(--muted);font-size:13px}.empty{padding:22px;text-align:center;color:var(--muted)}
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffee;border-top:1px solid var(--line);padding:9px;display:flex;justify-content:center;gap:7px;z-index:5}footer button{flex:1;max-width:170px}
+.modal{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;justify-content:center;z-index:10}.modal.show{display:flex}.sheet{background:white;border-radius:22px 22px 0 0;width:100%;max-width:760px;max-height:92vh;overflow:auto;padding:18px 16px 30px}.sheet h2{margin-top:4px}.close{float:right}.dangerzone{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+.ref-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.ref-thumb{width:92px;height:92px;object-fit:cover;border:1px solid var(--line);border-radius:10px;cursor:zoom-in;background:#f3f5f6}.ref-image-item{display:inline-flex;flex-direction:column;gap:4px;max-width:104px}.ref-image-item small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}.image-viewer{position:fixed;inset:0;background:#101820f5;z-index:30;display:none;flex-direction:column;color:white}.image-viewer.show{display:flex}.image-viewer-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:8px}.image-viewer-head button{background:#ffffff20;color:white;border:1px solid #ffffff55}.image-stage{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;position:relative}.image-stage img{max-width:96%;max-height:96%;object-fit:contain;transform-origin:center center;user-select:none;-webkit-user-drag:none;pointer-events:none}.image-viewer-note{text-align:center;color:#d5dde4;font-size:12px;padding:8px 12px 14px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal-week{font-size:12px;text-align:center;color:var(--muted);padding:6px 0}.cal-day{min-height:86px;background:white;border:1px solid var(--line);border-radius:9px;padding:5px 3px;text-align:left;color:var(--ink);overflow:hidden}.cal-day.other{opacity:.42}.cal-day.selected{outline:2px solid var(--green)}.cal-day.today{background:var(--greenbg)}.cal-num{font-size:12px;font-weight:700;display:block;margin-bottom:4px}.cal-event{display:block;font-size:10px;line-height:1.25;padding:2px 3px;border-radius:4px;background:#dce9f8;color:#254d78;margin:2px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cal-event.work{background:#e4f1e9;color:#287653}.day-slot{display:grid;grid-template-columns:52px 1fr;min-height:64px;border-top:1px solid var(--line)}.day-time{font-size:12px;color:var(--muted);padding:8px 4px}.day-slot button{background:white;color:var(--ink);border:1px solid var(--line);border-radius:8px;margin:3px;padding:8px;text-align:left;font-weight:400}.event-chip{display:block;background:#dce9f8;border-radius:7px;padding:7px;margin:4px 0;font-size:13px}.event-chip.work{background:#e4f1e9}
+@media(min-width:600px){
+  .modal{align-items:center}
+  .sheet{border-radius:22px;max-height:calc(100vh - 48px);width:min(900px,calc(100% - 48px))}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cal-day{min-height:104px;padding:7px}
+  .cal-event{font-size:11px}
+}
+@media(min-width:980px){
+  body{min-height:100vh}
+  header{padding:24px max(32px,calc((100vw - 1440px)/2)) 20px}
+  header h1{font-size:28px}
+  main{max-width:1440px;display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-areas:"nav search" "nav content";column-gap:26px;row-gap:10px;padding:24px 32px 120px}
+  .search{grid-area:search;margin:0 0 8px}
+  .tabs{grid-area:nav;position:sticky;top:20px;align-self:start;display:flex;flex-direction:column;flex-wrap:nowrap;gap:7px;margin:0;padding:10px;background:#fff;border:1px solid var(--line);border-radius:16px}
+  .tabs button{width:100%;min-width:0;flex:0 0 auto;text-align:left;padding:12px 14px}
+  #content{grid-area:content;min-width:0}
+  #content>.panel{padding:20px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .tile{min-height:126px;padding:18px}
+  .card{padding:18px}
+  .cal-day{min-height:122px;padding:9px}
+  .cal-num{font-size:14px}
+  .cal-event{font-size:11px;padding:3px 4px}
+  footer{position:fixed;left:auto;right:28px;bottom:22px;width:auto;justify-content:flex-end;gap:8px;padding:10px;background:#fffffff2;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px #182a3620;backdrop-filter:blur(12px)}
+  footer button{flex:0 0 auto;max-width:none;min-width:130px}
+}
+@media(min-width:1320px){
+  main{grid-template-columns:264px minmax(0,1fr);column-gap:30px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cal-day{min-height:136px}
+}
+@media(max-width:420px){
+  header h1{font-size:21px}
+  main{padding-left:10px;padding-right:10px}
+  .tabs{gap:6px}
+  .tabs button{min-width:calc(50% - 4px);font-size:13px;padding:9px 10px}
+  .grid{gap:8px}
+  .tile{padding:11px;min-height:98px}
+  .cal-day{min-height:70px;padding:4px 2px}
+  .cal-event{font-size:9px}
+}
+</style>
+</head>
+<body>
+<header><small>FUNCTIONAL TRAINING NOTE</small><h1>機能訓練実務ノート</h1><p>現場で調べる・学ぶ・記録する・管理する</p></header>
+<main>
+<div class="search"><input id="search" placeholder="知識・利用者・業務を検索…" oninput="render()"></div>
+<div class="tabs"><button id="tabHome" onclick="setView('home')">ホーム</button><button id="tabKnowledge" onclick="setView('knowledge')">知識</button><button id="tabPeople" onclick="setView('people')">利用者</button><button id="tabTasks" onclick="setView('tasks')">業務</button><button id="tabCalendar" onclick="setView('calendar')">📅 カレンダー</button><button id="tabReferences" onclick="setView('references')">📚 参考資料</button><button id="tabFav" onclick="setView('fav')">★お気に入り</button></div>
+<div id="content"></div>
+</main>
+<footer><button class="secondary" onclick="openKnowledge()">＋ 知識登録</button><button class="green" onclick="openPerson()">＋ 利用者登録</button><button class="secondary" onclick="openBackup()">データ管理</button></footer>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
+<div class="image-viewer" id="imageViewer"><div class="image-viewer-head"><span id="imageViewerTitle">画像</span><div class="row"><button class="small" onclick="zoomImage(0.8)">−</button><button class="small" onclick="resetImageZoom()">リセット</button><button class="small" onclick="zoomImage(1.25)">＋</button><button class="small" onclick="closeImageViewer()">閉じる</button></div></div><div class="image-stage" id="imageStage"><img id="viewerImage" alt="参考資料画像"></div><div class="image-viewer-note">ピンチで拡大・縮小／ドラッグで移動／PCではホイール操作</div></div>
+<script>
+const cats=["基礎知識・身体のしくみ","評価・観察","機能訓練の実践","計画書・記録・ケア樹","制度・算定・年間業務","ケーススタディ・現場対応","知識ノート・疑問の蓄積"];
+const icons=["🦴","📋","🏃","📝","📅","🔎","💡"];
+const starter=[
+{type:"knowledge",id:"k1",category:cats[1],title:"バーセルインデックス（BI）",summary:"日常生活動作（ADL）の自立度を評価する指標。",basic:"10項目から構成され、食事、移乗、整容、トイレ動作、入浴、歩行、階段、着替え、排便、排尿などを評価する。",points:"点数だけでなく、実際にどのような介助を必要としているかを観察する。",observations:"介助量、使用器具、安全性、動作の一貫性、環境条件など。",caution:"評価時の条件を記録する。点数だけで能力を判断しない。",record:"評価点に加え、実際の動作・介助状況を具体的に記載する。",references:"根拠資料確認待ち",checked:"未確認",tags:["ADL","評価"],favorite:false},
+{type:"knowledge",id:"k2",category:cats[2],title:"訓練前の体調確認",summary:"訓練開始前に体調・安全性を確認する基本手順。",basic:"訓練前の体調、表情、呼吸、訴え、活動性などを確認し、その日の訓練内容を調整する。",points:"普段との違いを把握し、異常が疑われる場合は無理に実施しない。",observations:"顔色、呼吸状態、疲労感、疼痛、めまい、意識状態、必要に応じてバイタルなど。",caution:"施設基準・医療職の指示・状態に応じて中止や相談を判断する。",record:"訓練前の状態、変更理由、対応、経過を記録する。",references:"施設内安全管理基準確認待ち",checked:"未確認",tags:["安全管理","訓練前"],favorite:false}
+];
+let db=load();let view="home";let calDate=new Date();let selectedDate=localDate(calDate);
+function load(){try{let x=JSON.parse(localStorage.getItem("ftguide_db"));return x&&Array.isArray(x)?x:starter}catch(e){return starter}}
+function save(){localStorage.setItem("ftguide_db",JSON.stringify(db))}
+// 画像の原本はIndexedDBに保存し、一覧用の小さなサムネイルだけを通常データに保持する。
+const IMAGE_DB_NAME="ftguide_images_v1",IMAGE_STORE="images";
+function imageDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(IMAGE_DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(IMAGE_STORE))req.result.createObjectStore(IMAGE_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function putImageBlob(id,blob){const d=await imageDB();return new Promise((resolve,reject)=>{const tx=d.transaction(IMAGE_STORE,"readwrite");tx.objectStore(IMAGE_STORE).put(blob,id);tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>{d.close();reject(tx.error)}})}
+async function getImageBlob(id){const d=await imageDB();return new Promise((resolve,reject)=>{const tx=d.transaction(IMAGE_STORE,"readonly"),req=tx.objectStore(IMAGE_STORE).get(id);req.onsuccess=()=>{d.close();resolve(req.result||null)};req.onerror=()=>{d.close();reject(req.error)}})}
+async function deleteImageBlob(id){const d=await imageDB();return new Promise((resolve,reject)=>{const tx=d.transaction(IMAGE_STORE,"readwrite");tx.objectStore(IMAGE_STORE).delete(id);tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>{d.close();reject(tx.error)}})}
+function fileDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(file)})}
+async function makeThumb(file){const url=await fileDataURL(file);const img=new Image();img.src=url;await new Promise((res,rej)=>{img.onload=res;img.onerror=rej});const max=360,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);return c.toDataURL("image/jpeg",0.78)}
+function imageMarkup(r){const imgs=r.images||[];if(!imgs.length)return "";return `<div class="ref-thumbs">${imgs.map(im=>`<span class="ref-image-item"><img class="ref-thumb" src="${im.thumb||""}" alt="${esc(im.name)}" onclick="openReferenceImage('${r.id}','${im.id}')"><small>${esc(im.name)}</small></span>`).join("")}</div>`}
+async function attachReferenceImages(refId,files){const r=db.find(x=>x.type==="reference"&&x.id===refId);if(!r)return;r.images=r.images||[];for(const file of files){if(!file.type.startsWith("image/"))continue;if(file.size>15*1024*1024){alert(file.name+" は15MBを超えるため追加できません");continue}const id=uid();try{const thumb=await makeThumb(file);await putImageBlob(id,file);r.images.push({id,name:file.name,type:file.type,size:file.size,thumb})}catch(err){alert(file.name+" の読み込みに失敗しました")}}r.updated=today();save()}
+let viewerUrl=null,viewerScale=1,viewerX=0,viewerY=0,pointers=new Map(),pinchStart=null,dragStart=null;
+async function openReferenceImage(refId,imageId){const r=db.find(x=>x.type==="reference"&&x.id===refId),im=r?.images?.find(x=>x.id===imageId);if(!im)return;const blob=await getImageBlob(imageId);if(!blob){alert("画像データが見つかりません。JSONバックアップから復元してください。");return}closeImageViewer();viewerUrl=URL.createObjectURL(blob);document.getElementById("viewerImage").src=viewerUrl;document.getElementById("imageViewerTitle").textContent=im.name;viewerScale=1;viewerX=viewerY=0;applyImageTransform();document.getElementById("imageViewer").classList.add("show")}
+function applyImageTransform(){document.getElementById("viewerImage").style.transform=`translate(${viewerX}px,${viewerY}px) scale(${viewerScale})`}
+function zoomImage(factor){viewerScale=Math.max(1,Math.min(8,viewerScale*factor));if(viewerScale===1)viewerX=viewerY=0;applyImageTransform()}
+function resetImageZoom(){viewerScale=1;viewerX=viewerY=0;applyImageTransform()}
+function closeImageViewer(){document.getElementById("imageViewer").classList.remove("show");document.getElementById("viewerImage").removeAttribute("src");if(viewerUrl){URL.revokeObjectURL(viewerUrl);viewerUrl=null}pointers.clear();pinchStart=null;dragStart=null}
+const imageStage=document.getElementById("imageStage");
+imageStage.addEventListener("pointerdown",e=>{imageStage.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const a=[...pointers.values()];pinchStart={distance:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),scale:viewerScale}}else{dragStart={x:e.clientX,y:e.clientY,ox:viewerX,oy:viewerY}}});
+imageStage.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2&&pinchStart){const a=[...pointers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);viewerScale=Math.max(1,Math.min(8,pinchStart.scale*dist/pinchStart.distance));applyImageTransform()}else if(dragStart&&viewerScale>1){viewerX=dragStart.ox+e.clientX-dragStart.x;viewerY=dragStart.oy+e.clientY-dragStart.y;applyImageTransform()}});
+function endImagePointer(e){pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(!pointers.size)dragStart=null}
+imageStage.addEventListener("pointerup",endImagePointer);imageStage.addEventListener("pointercancel",endImagePointer);imageStage.addEventListener("wheel",e=>{e.preventDefault();zoomImage(e.deltaY<0?1.12:0.89)},{passive:false});
+function uid(){return "x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function setView(v){view=v;render()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+ const q=document.getElementById("search").value.trim().toLowerCase();const el=document.getElementById("content");
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+ const map={home:"tabHome",knowledge:"tabKnowledge",people:"tabPeople",tasks:"tabTasks",calendar:"tabCalendar",references:"tabReferences",fav:"tabFav"};if(map[view])document.getElementById(map[view]).classList.add("active");
+ if(view==="home"){el.innerHTML=`<div class="panel"><div class="row between"><div><h2 style="margin:0">ホーム</h2><p class="muted">知識 ${db.filter(x=>x.type==="knowledge").length}件 ・ 利用者 ${db.filter(x=>x.type==="person").length}名</p></div><span class="pill green">クラウド同期開発版</span></div></div><h2>カテゴリー</h2><div class="grid">${cats.map((c,i)=>`<button class="tile secondary" onclick="categoryView('${esc(c)}')"><span class="emoji">${icons[i]}</span><strong>${esc(c)}</strong><small>${db.filter(x=>x.type==="knowledge"&&x.category===c).length+(c==="制度・算定・年間業務"?db.filter(x=>x.type==="event").length:0)}件</small></button>`).join("")}</div><h2>クイックアクセス</h2><div class="grid"><button class="tile secondary" onclick="setView('people')"><span class="emoji">👥</span><strong>利用者管理</strong><small>登録・期限・検索</small></button><button class="tile secondary" onclick="setView('tasks')"><span class="emoji">⏰</span><strong>期限・業務</strong><small>期限のある項目</small></button><button class="tile secondary" onclick="openBackup()"><span class="emoji">💾</span><strong>バックアップ</strong><small>JSON出力・取り込み</small></button><button class="tile secondary" onclick="setView('fav')"><span class="emoji">⭐</span><strong>お気に入り</strong><small>登録した知識</small></button><button class="tile secondary" onclick="setView('references')"><span class="emoji">📚</span><strong>参考資料</strong><small>${db.filter(x=>x.type==="reference").length}件</small></button></div>`}
+ else if(view==="knowledge"){el.innerHTML=`<h2>知識一覧</h2>${knowledgeList(db.filter(x=>x.type==="knowledge"&&(!q||searchMatch(x,q))))}`}
+ else if(view==="people"){el.innerHTML=`<h2>利用者管理</h2><p class="muted">苗字・管理項目・メモ等で検索できます。テスト用データで操作を確認してください。</p>${peopleList(db.filter(x=>x.type==="person"&&(!q||searchMatch(x,q))))}`}
+ else if(view==="tasks"){let arr=db.filter(x=>x.type==="person").flatMap(p=>(p.tasks||[]).map(t=>({...t,personId:p.id,personName:p.name}))).filter(t=>!q||searchMatch(t,q)||searchMatch({name:t.personName},q));el.innerHTML=`<h2>期限・業務</h2>${taskList(arr)}`}
+ else if(view==="calendar"){el.innerHTML=calendarView()}
+ else if(view==="references"){const refs=db.filter(x=>x.type==="reference"&&(!q||searchMatch(x,q)));el.innerHTML=`<div class="row between"><h2>参考資料データベース</h2><button class="small green" onclick="openReference()">＋資料を登録</button></div><p class="muted">書籍・Web資料を登録し、知識ノートに紐づけて管理します。</p>${referenceList(refs)}`}
+ else if(view==="fav"){el.innerHTML=`<h2>お気に入り</h2>${knowledgeList(db.filter(x=>x.type==="knowledge"&&x.favorite))}`}
+ else if(view.startsWith("cat:")){const c=view.slice(4);const notes=db.filter(x=>x.type==="knowledge"&&x.category===c&&(!q||searchMatch(x,q)));const events=c==="制度・算定・年間業務"?db.filter(x=>x.type==="event"&&(!q||searchMatch(x,q))).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.allDay?"00:00":a.start||"").localeCompare(b.allDay?"00:00":b.start||"")):[];el.innerHTML=`<div class="row between"><h2>${esc(c)}</h2><button class="small secondary" onclick="setView('knowledge')">全知識へ</button></div>${c==="制度・算定・年間業務"?`<div class="row between"><h3>カレンダーの予定（${events.length}件）</h3><button class="small green" onclick="openEvent()">＋予定を登録</button></div>${calendarEventList(events)}`:""}<h3>知識ノート（${notes.length}件）</h3>${knowledgeList(notes)}` }
+ if(q){let results=db.filter(x=>searchMatch(x,q));let k=results.filter(x=>x.type==="knowledge"),p=results.filter(x=>x.type==="person"),r=results.filter(x=>x.type==="reference");el.innerHTML=`<h2>検索結果：${esc(q)}</h2><h3>知識 (${k.length})</h3>${knowledgeList(k)}<h3>利用者 (${p.length})</h3>${peopleList(p)}<h3>参考資料 (${r.length})</h3>${referenceList(r)}<h3>期限・業務</h3>${taskList(db.filter(x=>x.type==="person").flatMap(p=>(p.tasks||[]).map(t=>({...t,personName:p.name}))).filter(t=>searchMatch(t,q)||searchMatch({name:t.personName},q)))}`}
+}
+function localDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dateEvents(date){return db.filter(x=>x.type==="event"&&x.date===date).sort((a,b)=>(a.allDay?"00:00":a.start||"00:00").localeCompare(b.allDay?"00:00":b.start||"00:00"))}
+function calendarView(){let y=calDate.getFullYear(),m=calDate.getMonth(),first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),days=[];for(let i=0;i<42;i++){let d=new Date(start);d.setDate(start.getDate()+i);days.push(d)}let monthNames=["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];return `<div class="cal-head"><button class="secondary small" onclick="moveMonth(-1)">‹ 前月</button><strong>${y}年 ${monthNames[m]}</strong><button class="secondary small" onclick="moveMonth(1)">翌月 ›</button></div><div class="cal-grid">${["日","月","火","水","木","金","土"].map(x=>`<div class="cal-week">${x}</div>`).join("")}${days.map(d=>{let ds=localDate(d),ev=dateEvents(ds);return `<button class="cal-day ${d.getMonth()!==m?"other":""} ${ds===selectedDate?"selected":""} ${ds===localDate(new Date())?"today":""}" onclick="openDay('${ds}')"><span class="cal-num">${d.getDate()}</span>${ev.slice(0,3).map(e=>`<span class="cal-event ${e.category==="業務"?"work":""}">${esc(e.allDay?e.title:(e.start?e.start+" ":"")+e.title)}</span>`).join("")}${ev.length>3?`<span class="meta">+${ev.length-3}件</span>`:""}</button>`}).join("")}</div><div class="actions"><button class="green" onclick="openEvent()">＋ 予定を登録</button><button class="secondary" onclick="openDay('${selectedDate}')">選択日の日別表示</button></div><p class="muted">日付をタップすると、その日の時間別表示に切り替わります。予定は既存のJSONバックアップにも含まれます。</p>`}
+function moveMonth(n){calDate=new Date(calDate.getFullYear(),calDate.getMonth()+n,1);selectedDate=localDate(calDate);render()}
+function openDay(ds){selectedDate=ds;let d=new Date(ds+"T12:00:00"),events=dateEvents(ds),hours=[];for(let h=6;h<=21;h++){let at=String(h).padStart(2,"0")+":00",items=events.filter(e=>!e.allDay&&e.start&&Number(e.start.slice(0,2))===h);hours.push(`<div class="day-slot"><div class="day-time">${at}</div><button onclick="openEvent(null,'${ds}','${at}')">${items.map(e=>`<span class="event-chip ${e.category==="業務"?"work":""}" onclick="event.stopPropagation();openEvent('${e.id}')">${esc(e.start)}–${esc(e.end||"")} ${esc(e.title)}</span>`).join("")||"＋ 予定を追加"}</button></div>`)}show(`<button class="small secondary close" onclick="closeModal()">閉じる</button><div class="cal-head"><button class="secondary small" onclick="closeModal();setView('calendar')">月間表示へ</button><strong>${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${["日","月","火","水","木","金","土"][d.getDay()]}）</strong></div><button class="green" onclick="openEvent(null,'${ds}')">＋ この日に予定を登録</button><h3>終日予定</h3>${events.filter(e=>e.allDay).map(e=>`<div class="event-chip ${e.category==="業務"?"work":""}" onclick="openEvent('${e.id}')">${esc(e.title)} <span class="meta">（タップで編集）</span></div>`).join("")||"<p class='muted'>終日予定はありません</p>"}<h3>時間別予定</h3>${hours.join("")}${events.filter(e=>!e.allDay&&!e.start).map(e=>`<div class="event-chip" onclick="openEvent('${e.id}')">${esc(e.title)}（時刻未設定）</div>`).join("")}`)}
+function openEvent(id=null,date=selectedDate,time=""){let e=id?db.find(x=>x.type==="event"&&x.id===id):null;show(`<button class="small secondary close" onclick="closeModal()">閉じる</button><h2>${e?"予定を編集":"予定を登録"}</h2><form onsubmit="saveEvent(event,'${e?e.id:""}')"><label>予定名</label><input name="title" required value="${esc(e?.title||"")}" placeholder="例：個別機能訓練計画書の作成"><label>日付</label><input type="date" name="date" required value="${esc(e?.date||date)}"><label>カテゴリー</label><select name="category"><option ${!e||e.category==="業務"?"selected":""}>業務</option><option ${e?.category==="訓練・評価"?"selected":""}>訓練・評価</option><option ${e?.category==="会議"?"selected":""}>会議</option><option ${e?.category==="その他"?"selected":""}>その他</option></select><label><input style="width:auto" type="checkbox" name="allDay" ${e?.allDay?"checked":""} onchange="toggleEventTimes(this)"> 終日予定</label><div id="eventTimes" style="${e?.allDay?"display:none":""}"><label>開始時刻</label><input type="time" name="start" value="${esc(e?.start||time)}"><label>終了時刻</label><input type="time" name="end" value="${esc(e?.end||"")}"></div><label>メモ</label><textarea name="note">${esc(e?.note||"")}</textarea><div class="actions"><button class="green" type="submit">保存</button>${e?`<button type="button" class="red" onclick="deleteEvent('${e.id}')">削除</button>`:""}</div></form>`)}
+function toggleEventTimes(el){document.getElementById("eventTimes").style.display=el.checked?"none":"block"}
+function saveEvent(ev,id){ev.preventDefault();let f=ev.target,o={type:"event",title:f.elements.title.value.trim(),date:f.elements.date.value,category:f.elements.category.value,allDay:f.elements.allDay.checked,start:f.elements.allDay.checked?"":f.elements.start.value,end:f.elements.allDay.checked?"":f.elements.end.value,note:f.elements.note.value,updated:today()};if(o.start&&o.end&&o.end<=o.start){alert("終了時刻は開始時刻より後に設定してください");return}if(id)Object.assign(db.find(x=>x.id===id),o);else{o.id=uid();db.push(o)}selectedDate=o.date;calDate=new Date(o.date+"T12:00:00");save();closeModal();render()}
+function deleteEvent(id){if(!confirm("この予定を削除しますか？"))return;db=db.filter(x=>x.id!==id);save();closeModal();render()}
+function calendarEventList(arr){if(!arr.length)return `<div class="empty">カレンダーに登録した予定はありません</div>`;return arr.map(e=>`<div class="card" onclick="openEvent('${e.id}')" style="cursor:pointer"><div class="row between"><span class="pill ${e.category==="業務"?"green":""}">${esc(e.category||"その他")}</span><span class="meta">タップして詳細・編集</span></div><h3>${esc(e.title)}</h3><p><strong>${esc(e.date||"日付未設定")}</strong> ・ ${e.allDay?"終日":esc(e.start||"時刻未設定")+(e.end?"–"+esc(e.end):"")}</p>${e.note?`<p class="muted">${esc(e.note)}</p>`:""}</div>`).join("")}
+function searchMatch(x,q){return JSON.stringify(x).toLowerCase().includes(q)}
+function knowledgeList(arr){if(!arr.length)return `<div class="empty">該当データはありません</div>`;return arr.map(x=>`<div class="card"><div class="row between"><span class="pill">${esc(x.category||"未分類")}</span><button class="small secondary" onclick="toggleFav('${x.id}')">${x.favorite?"★":"☆"}</button></div><h3>${esc(x.title)}</h3><p>${esc(x.summary||"")}</p><div class="meta">${esc((x.tags||[]).join("・"))}</div><div class="actions"><button class="small" onclick="detail('${x.id}')">詳細</button><button class="small secondary" onclick="editKnowledge('${x.id}')">編集</button><button class="small red" onclick="delItem('${x.id}')">削除</button></div></div>`).join("")}
+function peopleList(arr){if(!arr.length)return `<div class="empty">利用者データはありません</div>`;return arr.map(p=>`<div class="card"><div class="row between"><h3>${esc(p.name||"名前未登録")}</h3><span class="pill">${(p.tasks||[]).length}項目</span></div><p>${esc(p.memo||"")}</p>${(p.tasks||[]).slice(0,3).map(t=>`<div class="row"><span class="pill ${t.status==="完了"?"green":t.due&&t.due<today()?"red":"warn"}">${esc(t.status||"未対応")}</span><span class="meta">${esc(t.title)} ${t.due?("・"+esc(t.due)):""}</span></div>`).join("")}<div class="actions"><button class="small" onclick="personDetail('${p.id}')">詳細</button><button class="small secondary" onclick="editPerson('${p.id}')">編集</button><button class="small red" onclick="delItem('${p.id}')">削除</button></div></div>`).join("")}
+function taskList(arr){if(!arr.length)return `<div class="empty">期限項目はありません</div>`;return arr.map(t=>`<div class="card"><div class="row between"><strong>${esc(t.title)}</strong><span class="pill ${t.status==="完了"?"green":t.due&&t.due<today()?"red":"warn"}">${esc(t.status||"未対応")}</span></div><p>${esc(t.personName||"")} ${t.due?"・期限："+esc(t.due):""}</p><p class="muted">${esc(t.note||"")}</p><button class="small secondary" onclick="toggleTask('${t.personId||findPersonId(t.personName)}','${esc(t.title)}')">完了/未完了切替</button></div>`).join("")}
+function findPersonId(n){let p=db.find(x=>x.type==="person"&&x.name===n);return p?p.id:""}
+function today(){return new Date().toISOString().slice(0,10)}
+function categoryView(c){view="cat:"+c;render()}
+function toggleFav(id){let x=db.find(x=>x.id===id);if(x){x.favorite=!x.favorite;save();render()}}
+function detail(id){let x=db.find(x=>x.id===id);if(!x)return;show(`<button class="small secondary close" onclick="closeModal()">閉じる</button><span class="pill">${esc(x.category)}</span><h2>${esc(x.title)}</h2><p>${esc(x.summary||"")}</p>${fieldView("基本知識",x.basic)}${fieldView("実務上のポイント",x.points)}${fieldView("観察・確認事項",x.observations)}${fieldView("注意事項",x.caution)}${fieldView("記録例",x.record)}${fieldView("根拠・参考資料",x.references)}${linkedReferencesView(x)}<p class="meta">出典確認日：${esc(x.checked||"未確認")} ・ 更新：${esc(x.updated||"未記録")}</p><p class="meta">タグ：${esc((x.tags||[]).join("、"))}</p><div class="actions"><button onclick="editKnowledge('${x.id}')">編集</button><button class="secondary" onclick="toggleFav('${x.id}');closeModal()">お気に入り ${x.favorite?"解除":"登録"}</button><button class="red" onclick="delItem('${x.id}')">削除</button></div>`)}
+function fieldView(label,v){return v?`<h3>${label}</h3><p>${esc(v).replace(/\n/g,"<br>")}</p>`:""}
+function personDetail(id){let p=db.find(x=>x.id===id);if(!p)return;show(`<button class="small secondary close" onclick="closeModal()">閉じる</button><h2>${esc(p.name)}</h2>${fieldView("メモ",p.memo)}<h3>管理項目</h3>${(p.tasks||[]).map(t=>`<div class="card"><strong>${esc(t.title)}</strong><p><span class="pill ${t.status==="完了"?"green":t.due&&t.due<today()?"red":"warn"}">${esc(t.status||"未対応")}</span> ${t.due?esc(t.due):""}</p>${fieldView("メモ",t.note)}<button class="small secondary" onclick="toggleTask('${p.id}','${esc(t.title)}');personDetail('${p.id}')">完了/未完了切替</button></div>`).join("")||"<p>項目なし</p>"}<div class="actions"><button onclick="editPerson('${p.id}')">編集</button><button class="secondary" onclick="addTask('${p.id}')">＋管理項目</button><button class="red" onclick="delItem('${p.id}')">利用者削除</button></div>`)}
+function toggleTask(pid,title){let p=db.find(x=>x.id===pid);if(!p)return;let t=p.tasks.find(x=>x.title===title);if(t)t.status=t.status==="完了"?"未対応":"完了";save();render();if(document.getElementById("modal").classList.contains("show"))personDetail(pid)}
+function openKnowledge(id){let x=id?db.find(x=>x.id===id):null;show(`<button class="small secondary close" onclick="closeModal()">閉じる</button><h2>${x?"知識編集":"知識登録"}</h2><form id="kf" onsubmit="saveKnowledge(event,'${x?x.id:""}')"><label>カテゴリー</label><select name="category">${cats.map(c=>`<option ${x&&x.category===c?"selected":""}>${esc(c)}</option>`).join("")}</select>${inputField("title","タイトル",x?.title,true)}${inputField("summary","概要",x?.summary)}${areaField("basic","基本知識",x?.basic)}${areaField("points","実務上のポイント",x?.points)}${areaField("observations","観察・確認事項",x?.observations)}${areaField("caution","注意事項",x?.caution)}${areaField("record","記録例",x?.record)}${inputField("references","根拠・参考資料（旧形式・補足）",x?.references)}${referencePicker(x)}${inputField("checked","出典確認日",x?.checked)}${inputField("tags","タグ（カンマ区切り）",(x?.tags||[]).join(","))}<button class="green" type="submit">保存</button></form>`)}
+function editKnowledge(id){openKnowledge(id)}
+function saveKnowledge(e,id){e.preventDefault();let f=new FormData(e.target),o=Object.fromEntries(f.entries());o.type="knowledge";o.tags=o.tags.split(",").map(s=>s.trim()).filter(Boolean);o.linkedRefs=f.getAll("linkedRefs");o.updated=today();if(id){let old=db.find(x=>x.id===id);Object.assign(old,o)}else{o.id=uid();o.favorite=false;db.push(o)}save();closeModal();render()}
+function referencePicker(x){let refs=db.filter(r=>r.type==="reference"),linked=x?.linkedRefs||[];return `<h3>紐づける参考資料</h3><p class="muted">登録済み資料にチェックを入れると、この知識ノートの詳細画面に表示されます。</p>${refs.length?refs.map(r=>`<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input style="width:auto;margin-top:3px" type="checkbox" name="linkedRefs" value="${esc(r.id)}" ${linked.includes(r.id)?"checked":""}> <span>${esc(r.title)} <span class="meta">${esc(r.author||"")}${r.year?"・"+esc(r.year):""}</span></span></label>`).join(""):`<p class="muted">参考資料はまだ登録されていません。</p>`}<button type="button" class="small secondary" onclick="closeModal();setView('references')">参考資料を登録する</button>`}
+function referenceList(arr){if(!arr.length)return `<div class="empty">参考資料はまだ登録されていません</div>`;return arr.map(r=>`<div class="card"><div class="row between"><span class="pill">${esc(r.kind||"資料")}</span><span class="meta">${esc(r.year||"発行年未登録")}</span></div><h3>${esc(r.title)}</h3><p>${esc(r.author||"著者未登録")}${r.publisher?" ・ "+esc(r.publisher):""}</p>${r.pages?`<p class="muted">該当ページ：${esc(r.pages)}</p>`:""}${imageMarkup(r)}${r.url?`<p><a href="${esc(r.url)}" target="_blank" rel="noopener">資料を開く</a></p>`:""}${r.note?`<p class="muted">${esc(r.note)}</p>`:""}<div class="actions"><button class="small secondary" onclick="editReference('${r.id}')">編集</button><button class="small red" onclick="delItem('${r.id}')">削除</button></div></div>`).join("")}
+function linkedReferencesView(x){let refs=(x.linkedRefs||[]).map(id=>db.find(r=>r.type==="reference"&&r.id===id)).filter(Boolean);if(!refs.length)return "";return `<h3>紐づけられた参考資料</h3>${refs.map(r=>`<div class="card"><span class="pill">${esc(r.kind||"資料")}</span><strong>${esc(r.title)}</strong><p>${esc(r.author||"")}${r.publisher?" ・ "+esc(r.publisher):""}${r.year?" ・ "+esc(r.year):""}</p>${r.pages?`<p class="muted">該当ページ：${esc(r.pages)}</p>`:""}${imageMarkup(r)}${r.url?`<p><a href="${esc(r.url)}" target="_blank" rel="noopener">資料を開く</a></p>`:""}</div>`).join("")}`}
+function openReference(id){let r=id?db.find(x=>x.type==="reference"&&x.id===id):null;show(`<button class="small secondary close" onclick="closeModal()">閉じる</button><h2>${r?"参考資料を編集":"参考資料を登録"}</h2><form onsubmit="saveReference(event,'${r?r.id:""}')"><label>資料の種類</label><select name="kind"><option ${!r||r.kind==="書籍"?"selected":""}>書籍</option><option ${r?.kind==="Web"?"selected":""}>Web</option><option ${r?.kind==="論文"?"selected":""}>論文</option><option ${r?.kind==="その他"?"selected":""}>その他</option></select><label>資料名・書籍名</label><input name="title" required value="${esc(r?.title||"")}"><label>著者・編者</label><input name="author" value="${esc(r?.author||"")}"><label>出版社・発行元</label><input name="publisher" value="${esc(r?.publisher||"")}"><label>発行年</label><input name="year" inputmode="numeric" value="${esc(r?.year||"")}" placeholder="例：2024"><label>該当ページ・章</label><input name="pages" value="${esc(r?.pages||"")}" placeholder="例：p.32–38、第3章"><label>URL（Web資料の場合）</label><input type="url" name="url" value="${esc(r?.url||"")}" placeholder="https://..."><label>メモ</label><textarea name="note">${esc(r?.note||"")}</textarea><label>画像を添付（複数選択可）</label><input type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple><p class="muted">画像は原本を別保存します。1枚15MBまで。文字を読むときは画像を開いて拡大できます。</p>${r?imageMarkup(r):""}<button class="green" type="submit">保存</button></form>`)}
+function editReference(id){openReference(id)}
+async function saveReference(e,id){e.preventDefault();let f=e.target,o={type:"reference",kind:f.elements.kind.value,title:f.elements.title.value.trim(),author:f.elements.author.value.trim(),publisher:f.elements.publisher.value.trim(),year:f.elements.year.value.trim(),pages:f.elements.pages.value.trim(),url:f.elements.url.value.trim(),note:f.elements.note.value,updated:today()};let r;if(id){r=db.find(x=>x.id===id);Object.assign(r,o)}else{o.id=uid();o.images=[];db.push(o);r=o}const files=[...(f.elements.images?.files||[])];if(files.length)await attachReferenceImages(r.id,files);save();closeModal();view="references";render()}
+function openPerson(id){let p=id?db.find(x=>x.id===id):null;show(`<button class="small secondary close" onclick="closeModal()">閉じる</button><h2>${p?"利用者編集":"利用者登録"}</h2><p class="muted">施設名・住所は登録しない設計です。試作中は実名・実際の健康情報を入力しないでください。</p><form id="pf" onsubmit="savePerson(event,'${p?p.id:""}')">${inputField("name","苗字・管理名",p?.name,true)}${areaField("memo","管理メモ",p?.memo)}<h3>期限・管理項目</h3><div id="taskFields">${(p?.tasks||[]).map((t,i)=>taskFields(t,i)).join("")}</div><button type="button" class="secondary" onclick="addTaskField()">＋管理項目を追加</button><br><br><button class="green" type="submit">保存</button></form>`)}
+function taskFields(t={},i){return `<div class="card taskfield"><label>項目名</label><input name="tt" value="${esc(t.title||"")}" placeholder="例：評価期限"><label>期限</label><input type="date" name="td" value="${esc(t.due||"")}"><label>状況</label><select name="ts"><option ${t.status==="未対応"||!t.status?"selected":""}>未対応</option><option ${t.status==="確認待ち"?"selected":""}>確認待ち</option><option ${t.status==="完了"?"selected":""}>完了</option></select><label>メモ</label><textarea name="tn">${esc(t.note||"")}</textarea><button type="button" class="small red" onclick="this.parentElement.remove()">この項目を削除</button></div>`}
+function addTaskField(){document.getElementById("taskFields").insertAdjacentHTML("beforeend",taskFields({},Date.now()))}
+function savePerson(e,id){e.preventDefault();let f=e.target, name=f.elements.name.value.trim(),memo=f.elements.memo.value;let tasks=[...f.querySelectorAll(".taskfield")].map(el=>({title:el.querySelector('[name="tt"]').value.trim(),due:el.querySelector('[name="td"]').value,status:el.querySelector('[name="ts"]').value,note:el.querySelector('[name="tn"]').value})).filter(t=>t.title);let o={type:"person",name,memo,tasks,updated:today()};if(id)Object.assign(db.find(x=>x.id===id),o);else{o.id=uid();db.push(o)}save();closeModal();render()}
+function addTask(id){let p=db.find(x=>x.id===id);if(!p)return;p.tasks=p.tasks||[];p.tasks.push({title:"",due:"",status:"未対応",note:""});save();editPerson(id)}
+function editPerson(id){openPerson(id)}
+async function delItem(id){if(!confirm("このデータを削除しますか？"))return;const target=db.find(x=>x.id===id);if(target?.type==="reference"){for(const im of (target.images||[])){try{await deleteImageBlob(im.id)}catch(e){}}}db=db.filter(x=>x.id!==id);save();closeModal();render()}
+function openBackup(){show(`<button class="small secondary close" onclick="closeModal()">閉じる</button><h2>データ管理</h2><p class="muted">試作版はブラウザ内保存（localStorage）です。ブラウザのデータ消去などで消える可能性があります。実名・実際の健康情報はまだ登録しないでください。</p><button class="green" onclick="exportData()">全件バックアップ（JSON）</button><label>JSONファイルから復元・追加</label><input type="file" id="file" accept=".json,application/json"><button class="secondary" onclick="importData()">読み込み</button><div class="dangerzone"><button class="red" onclick="clearAll()">全データ削除</button></div>`)}
+async function exportData(){try{const out=JSON.parse(JSON.stringify(db));for(const r of out.filter(x=>x.type==="reference")){for(const im of (r.images||[])){const blob=await getImageBlob(im.id);if(blob)im.dataUrl=await fileDataURL(blob)}}const blob=new Blob([JSON.stringify(out,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="functional-training-guide-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){alert("画像を含むバックアップの作成に失敗しました")}}
+async function importData(){
+  const file=document.getElementById("file").files[0];
+  if(!file){alert("ファイルを選択してください");return}
+  const reader=new FileReader();
+  reader.onload=async()=>{
+    try{
+      const arr=JSON.parse(reader.result);
+      if(!Array.isArray(arr))throw new Error("JSON配列ではありません");
+      let added=0,imagesAdded=0;
+      for(const source of arr){
+        if(!(source&&source.type&&(source.title||source.type==="person"&&source.name)))continue;
+        // 同名資料を別物として保持するため、タイトルや著者では重複判定しない。
+        // 安定した type + id の組み合わせだけを同一レコードとして扱う。
+        if(!source.id)continue;
+        const existing=db.find(y=>y.id===source.id&&y.type===source.type);
+        if(existing){
+          // 同じ参考資料IDの場合は、未登録の画像だけを追加する（繰り返し読み込みに対応）。
+          if(source.type==="reference"){
+            existing.images=existing.images||[];
+            for(const im of (source.images||[])){
+              if(im.dataUrl&&!existing.images.some(z=>z.id===im.id)){
+                const blob=await (await fetch(im.dataUrl)).blob();
+                await putImageBlob(im.id,blob);
+                const meta={...im};delete meta.dataUrl;
+                existing.images.push(meta);imagesAdded++;
+              }
+            }
+          }
+          continue;
+        }
+        const copy=JSON.parse(JSON.stringify(source));
+        if(copy.type==="reference"){
+          copy.images=copy.images||[];
+          for(const im of copy.images){
+            if(im.dataUrl){
+              const blob=await (await fetch(im.dataUrl)).blob();
+              await putImageBlob(im.id,blob);
+              delete im.dataUrl;imagesAdded++;
+            }
+          }
+        }
+        db.push(copy);added++;
+      }
+      save();closeModal();render();
+      alert(added+"件追加しました"+(imagesAdded?"（画像"+imagesAdded+"枚を復元）":""));
+    }catch(error){
+      alert("JSON形式または画像データを確認してください");
+    }
+  };
+  reader.readAsText(file);
+}
+function clearAll(){if(confirm("全データを削除します。バックアップはありますか？")&&confirm("削除を確定しますか？")){db=[];save();closeModal();render()}}
+function show(s){document.getElementById("sheet").innerHTML=s;document.getElementById("modal").classList.add("show")}
+function closeModal(){document.getElementById("modal").classList.remove("show")}
+function inputField(n,l,v,req=false){return `<label>${l}</label><input name="${n}" value="${esc(v||"")}" ${req?"required":""}>`}
+function areaField(n,l,v){return `<label>${l}</label><textarea name="${n}">${esc(v||"")}</textarea>`}
+render();
+</script>
+<script>
+/* Cloud sync extension for 機能訓練実務ノート */
+const FT_CLOUD_CONFIG_KEY = "ftguide_supabase_config_v1";
+const FT_CLOUD_META_KEY = "ftguide_sync_meta_v1";
+const FT_CLOUD_OWNER_PREFIX = "ftguide_cloud_owner_v1:";
+const FT_CLOUD_BUCKET = "reference-images";
+const FT_CLOUD_TABLE = "app_records";
+let ftCloudClient = null;
+let ftCloudClientUrl = "";
+let ftCloudSession = null;
+let ftCloudMessage = "クラウド未設定";
+let ftCloudBusy = false;
+let ftCloudAgain = false;
+let ftCloudTimer = null;
+let ftCloudTrackingPaused = false;
+let ftCloudLastSnapshot = JSON.parse(JSON.stringify(db || []));
+let ftCloudMeta = ftLoadCloudMeta();
+let ftCloudAuthSubscription = null;
+
+function ftLoadCloudMeta() {
+  try {
+    const v = JSON.parse(localStorage.getItem(FT_CLOUD_META_KEY) || "{}");
+    return { records: v.records || {}, tombstones: v.tombstones || {}, uploadedImages: v.uploadedImages || {}, lastSyncAt: v.lastSyncAt || null };
+  } catch (_) {
+    return { records: {}, tombstones: {}, uploadedImages: {}, lastSyncAt: null };
+  }
+}
+function ftSaveCloudMeta() {
+  localStorage.setItem(FT_CLOUD_META_KEY, JSON.stringify(ftCloudMeta));
+}
+function ftGetCloudConfig() {
+  try { return JSON.parse(localStorage.getItem(FT_CLOUD_CONFIG_KEY) || "null") || {}; }
+  catch (_) { return {}; }
+}
+function ftClone(v) { return JSON.parse(JSON.stringify(v)); }
+function ftStable(v) {
+  if (Array.isArray(v)) return "[" + v.map(ftStable).join(",") + "]";
+  if (v && typeof v === "object") return "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + ftStable(v[k])).join(",") + "}";
+  return JSON.stringify(v);
+}
+function ftSame(a, b) { return ftStable(a) === ftStable(b); }
+function ftCloudOwnerKey() {
+  const c = ftGetCloudConfig();
+  return FT_CLOUD_OWNER_PREFIX + (c.url || "");
+}
+function ftSetCloudMessage(message) {
+  ftCloudMessage = message;
+  const el = document.getElementById("ftCloudStatus");
+  if (el) el.textContent = message;
+  const last = document.getElementById("ftCloudLastSync");
+  if (last) last.textContent = ftCloudMeta.lastSyncAt ? new Date(ftCloudMeta.lastSyncAt).toLocaleString() : "未同期";
+}
+function ftScheduleCloudSync() {
+  if (!ftGetCloudConfig().url || !ftGetCloudConfig().key) return;
+  if (!ftCloudSession || !navigator.onLine) return;
+  clearTimeout(ftCloudTimer);
+  ftCloudTimer = setTimeout(() => ftSyncNow().catch(err => ftSetCloudMessage("同期待ち：" + (err.message || "通信エラー"))), 1500);
+}
+
+// 既存のsave()を拡張し、変更差分だけを端末内の同期キューへ記録する。
+const ftOriginalSave = save;
+save = function () {
+  try { localStorage.setItem("ftguide_db", JSON.stringify(db)); }
+  catch (e) { alert("端末内の保存に失敗しました。空き容量を確認してください。"); throw e; }
+  if (!ftCloudTrackingPaused) {
+    const before = new Map((ftCloudLastSnapshot || []).map(x => [x.id, x]));
+    const after = new Map((db || []).map(x => [x.id, x]));
+    const now = new Date().toISOString();
+    for (const [id, current] of after) {
+      const old = before.get(id);
+      if (!old || !ftSame(old, current)) {
+        const prev = ftCloudMeta.records[id] || {};
+        ftCloudMeta.records[id] = { ...prev, dirty: true, modifiedAt: now };
+        delete ftCloudMeta.tombstones[id];
+      }
+    }
+    for (const [id, old] of before) {
+      if (!after.has(id) && !ftCloudMeta.tombstones[id]) {
+        const prev = ftCloudMeta.records[id] || {};
+        ftCloudMeta.tombstones[id] = {
+          type: old.type, payload: ftClone(old), deletedAt: now,
+          lastRevision: prev.lastRevision == null ? null : Number(prev.lastRevision), synced: false
+        };
+        delete ftCloudMeta.records[id];
+      }
+    }
+    ftSaveCloudMeta();
+  }
+  ftCloudLastSnapshot = ftClone(db || []);
+  if (!ftCloudTrackingPaused) ftScheduleCloudSync();
+};
+
+// 参考資料を削除しても、クラウド保存が確認できるまでIndexedDBの画像原本は残す。
+delItem = async function (id) {
+  if (!confirm("このデータを削除しますか？")) return;
+  db = db.filter(x => x.id !== id);
+  save();
+  closeModal();
+  render();
+};
+
+function ftLoadSdk() {
+  if (window.supabase && typeof window.supabase.createClient === "function") return Promise.resolve();
+  if (window.ftSupabaseSdkPromise) return window.ftSupabaseSdkPromise;
+  window.ftSupabaseSdkPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    script.onload = () => (window.supabase && window.supabase.createClient) ? resolve() : reject(new Error("Supabase SDKを読み込めませんでした"));
+    script.onerror = () => reject(new Error("Supabase SDKの読み込みに失敗しました。通信状態を確認してください"));
+    document.head.appendChild(script);
+  });
+  return window.ftSupabaseSdkPromise;
+}
+async function ftGetClient() {
+  const c = ftGetCloudConfig();
+  if (!c.url || !c.key) throw new Error("先にProject URLとPublishable keyを保存してください");
+  await ftLoadSdk();
+  if (!ftCloudClient || ftCloudClientUrl !== c.url) {
+    ftCloudClient = window.supabase.createClient(c.url, c.key);
+    ftCloudClientUrl = c.url;
+    ftCloudAuthSubscription = null;
+    const authResult = ftCloudClient.auth.onAuthStateChange((event, session) => {
+      ftCloudSession = session || null;
+      if (session) {
+        setTimeout(() => {
+          try { ftCheckCloudOwner(session.user).then(() => ftScheduleCloudSync()).catch(err => ftSetCloudMessage(err.message)); }
+          catch (_) {}
+        }, 0);
+      }
+      ftSetCloudMessage(session ? "ログイン中：" + (session.user.email || "ユーザー") : "ログアウト中");
+    });
+    ftCloudAuthSubscription = authResult.data.subscription;
+  }
+  return ftCloudClient;
+}
+async function ftCheckCloudOwner(user) {
+  const key = ftCloudOwnerKey();
+  const bound = localStorage.getItem(key);
+  if (bound && bound !== user.id) {
+    throw new Error("この端末のデータは別のSupabaseアカウントに紐づいています。同じアカウントでログインしてください。データ混在を防ぐため同期を停止しました。");
+  }
+  if (!bound) localStorage.setItem(key, user.id);
+}
+async function ftGetSignedUser(client) {
+  const { data, error } = await client.auth.getUser();
+  if (error) throw error;
+  if (!data || !data.user) throw new Error("ログインしてください");
+  await ftCheckCloudOwner(data.user);
+  return data.user;
+}
+
+window.saveCloudSettings = function (event) {
+  if (event) event.preventDefault();
+  const url = (document.getElementById("ftCloudUrl")?.value || "").trim().replace(/\/$/, "");
+  const key = (document.getElementById("ftCloudKey")?.value || "").trim();
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) {
+    alert("Project URLは https://プロジェクトID.supabase.co の形式で入力してください。"); return;
+  }
+  let privilegedKey = /service_role|secret/i.test(key);
+  if (!privilegedKey && key.split(".").length === 3) {
+    try {
+      const part = key.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      const claims = JSON.parse(atob(part + "=".repeat((4 - part.length % 4) % 4)));
+      privilegedKey = claims.role === "service_role";
+    } catch (_) {}
+  }
+  if (!key || privilegedKey) {
+    alert("Publishable key（または旧anon key）を入力してください。Secret key / service_role keyは使用できません。"); return;
+  }
+  localStorage.setItem(FT_CLOUD_CONFIG_KEY, JSON.stringify({ url, key }));
+  ftCloudClient = null; ftCloudClientUrl = ""; ftCloudSession = null;
+  ftSetCloudMessage("接続設定を保存しました。ログインしてください。");
+  openBackup();
+};
+window.cloudSignUp = async function () {
+  try {
+    const client = await ftGetClient();
+    const email = (document.getElementById("ftCloudEmail")?.value || "").trim();
+    const password = document.getElementById("ftCloudPassword")?.value || "";
+    if (!email || password.length < 8) throw new Error("メールアドレスと8文字以上のパスワードを入力してください");
+    const options = {};
+    if (location.protocol === "https:" || location.protocol === "http:") options.emailRedirectTo = location.origin;
+    const { data, error } = await client.auth.signUp({ email, password, options });
+    if (error) throw error;
+    ftCloudSession = data.session || null;
+    if (data.user && data.session) await ftCheckCloudOwner(data.user);
+    openBackup();
+    alert(data.session ? "アカウントを作成してログインしました。" : "確認メールを送信しました。メール内のリンクで確認後、アプリに戻ってログインしてください。メール確認後の戻り先はSupabaseのAuth URL設定に従います。");
+    if (data.session) ftScheduleCloudSync();
+  } catch (e) { alert("アカウント登録に失敗しました：" + (e.message || e)); }
+};
+window.cloudSignIn = async function () {
+  try {
+    const client = await ftGetClient();
+    const email = (document.getElementById("ftCloudEmail")?.value || "").trim();
+    const password = document.getElementById("ftCloudPassword")?.value || "";
+    if (!email || !password) throw new Error("メールアドレスとパスワードを入力してください");
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    ftCloudSession = data.session || null;
+    await ftCheckCloudOwner(data.user);
+    openBackup();
+    ftSetCloudMessage("ログイン済み：" + (data.user.email || "ユーザー"));
+    await ftSyncNow();
+  } catch (e) { alert("ログインまたは同期に失敗しました：" + (e.message || e)); }
+};
+window.cloudSignOut = async function () {
+  try {
+    const client = await ftGetClient();
+    const { error } = await client.auth.signOut();
+    if (error) throw error;
+    ftCloudSession = null;
+    ftSetCloudMessage("ログアウトしました。端末内データは保持されています。");
+    openBackup();
+  } catch (e) { alert("ログアウトに失敗しました：" + (e.message || e)); }
+};
+
+async function ftFetchAllRows(client, userId) {
+  const all = [];
+  let start = 0;
+  while (true) {
+    const { data, error } = await client.from(FT_CLOUD_TABLE)
+      .select("user_id,record_id,record_type,payload,revision,updated_at,deleted_at")
+      .eq("user_id", userId).order("record_id", { ascending: true }).range(start, start + 999);
+    if (error) throw error;
+    all.push(...(data || []));
+    if (!data || data.length < 1000) break;
+    start += 1000;
+  }
+  return all;
+}
+function ftNormalizePayload(row) {
+  const p = row && row.payload && typeof row.payload === "object" ? ftClone(row.payload) : {};
+  p.id = row.record_id;
+  p.type = row.record_type;
+  return p;
+}
+function ftMakeConflictCopy(source) {
+  const copy = ftClone(source);
+  copy.id = uid();
+  const suffix = "（別端末の編集分）";
+  if (copy.title) copy.title += suffix;
+  else if (copy.name) copy.name += suffix;
+  else copy.title = "同期時の競合データ" + suffix;
+  copy.updated = today();
+  return copy;
+}
+function ftCloudRow(userId, id, payload, revision, deletedAt) {
+  return {
+    user_id: userId, record_id: id, record_type: payload.type,
+    payload: payload, revision: revision, updated_at: new Date().toISOString(),
+    deleted_at: deletedAt || null
+  };
+}
+async function ftPushNewRecord(client, userId, payload) {
+  await ftUploadImagesForRecord(client, userId, payload);
+  const row = ftCloudRow(userId, payload.id, payload, 1, null);
+  const { data, error } = await client.from(FT_CLOUD_TABLE).insert(row).select().single();
+  if (error) throw error;
+  return data;
+}
+async function ftUpdateRecord(client, userId, payload, remote) {
+  await ftUploadImagesForRecord(client, userId, payload);
+  const row = ftCloudRow(userId, payload.id, payload, Number(remote.revision) + 1, null);
+  const { data, error } = await client.from(FT_CLOUD_TABLE)
+    .update({ record_type: row.record_type, payload: row.payload, revision: row.revision, updated_at: row.updated_at, deleted_at: null })
+    .eq("user_id", userId).eq("record_id", payload.id).eq("revision", Number(remote.revision)).select().maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error("別端末で同じデータが更新されました。もう一度同期してください。");
+  return data;
+}
+async function ftPushTombstone(client, userId, id, tomb, remote) {
+  const deletedAt = tomb.deletedAt || new Date().toISOString();
+  let result;
+  if (!remote) {
+    const row = ftCloudRow(userId, id, tomb.payload, 1, deletedAt);
+    const { data, error } = await client.from(FT_CLOUD_TABLE).insert(row).select().single();
+    if (error) throw error;
+    result = data;
+  } else if (remote.deleted_at) {
+    result = remote;
+  } else {
+    const row = ftCloudRow(userId, id, tomb.payload || ftNormalizePayload(remote), Number(remote.revision) + 1, deletedAt);
+    const { data, error } = await client.from(FT_CLOUD_TABLE)
+      .update({ record_type: row.record_type, payload: row.payload, revision: row.revision, updated_at: row.updated_at, deleted_at: deletedAt })
+      .eq("user_id", userId).eq("record_id", id).eq("revision", Number(remote.revision)).select().maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error("削除処理中に別端末から更新されました。データ保護のため同期を停止しました。");
+    result = data;
+  }
+  await ftCleanupDeletedImages(client, userId, result.payload || tomb.payload, true);
+  return result;
+}
+function ftImagePath(userId, imageId) { return userId + "/" + imageId; }
+async function ftLoadTusSdk() {
+  if (window.tus && window.tus.Upload) return;
+  if (window.ftTusPromise) return window.ftTusPromise;
+  window.ftTusPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js";
+    script.onload = () => window.tus && window.tus.Upload ? resolve() : reject(new Error("大容量画像転送ライブラリを読み込めませんでした"));
+    script.onerror = () => reject(new Error("大容量画像転送ライブラリの読み込みに失敗しました"));
+    document.head.appendChild(script);
+  });
+  return window.ftTusPromise;
+}
+async function ftUploadBlob(client, userId, image, blob) {
+  const c = ftGetCloudConfig();
+  const path = ftImagePath(userId, image.id);
+  const mime = image.type || blob.type || "application/octet-stream";
+  if (blob.size <= 6 * 1024 * 1024) {
+    const { error } = await client.storage.from(FT_CLOUD_BUCKET).upload(path, blob, { upsert: true, contentType: mime, cacheControl: "3600" });
+    if (error) throw error;
+    return;
+  }
+  await ftLoadTusSdk();
+  const projectId = new URL(c.url).hostname.split(".")[0];
+  const { data: sessionData, error: sessionError } = await client.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!sessionData.session) throw new Error("画像転送の前にログインしてください");
+  await new Promise((resolve, reject) => {
+    const upload = new window.tus.Upload(blob, {
+      endpoint: "https://" + projectId + ".storage.supabase.co/storage/v1/upload/resumable",
+      retryDelays: [0, 3000, 5000, 10000, 20000],
+      headers: { authorization: "Bearer " + sessionData.session.access_token, apikey: c.key, "x-upsert": "true" },
+      uploadDataDuringCreation: true, removeFingerprintOnSuccess: true,
+      chunkSize: 6 * 1024 * 1024,
+      metadata: { bucketName: FT_CLOUD_BUCKET, objectName: path, contentType: mime, cacheControl: "3600" },
+      onError: reject,
+      onSuccess: resolve
+    });
+    upload.findPreviousUploads().then(previous => {
+      if (previous.length) upload.resumeFromPreviousUpload(previous[0]);
+      upload.start();
+    }).catch(reject);
+  });
+}
+async function ftUploadImagesForRecord(client, userId, record) {
+  if (!record || record.type !== "reference" || !Array.isArray(record.images)) return;
+  for (const image of record.images) {
+    if (!image || !image.id) continue;
+    const imageKey = userId + "/" + image.id;
+    if (ftCloudMeta.uploadedImages[imageKey]) continue;
+    let blob = await getImageBlob(image.id);
+    if (!blob) {
+      const { data, error } = await client.storage.from(FT_CLOUD_BUCKET).download(ftImagePath(userId, image.id));
+      if (error) throw new Error("参考資料画像「" + (image.name || image.id) + "」が端末にもクラウドにも見つかりません。JSONバックアップからの復元が必要です。");
+      blob = data;
+      await putImageBlob(image.id, blob);
+    } else {
+      await ftUploadBlob(client, userId, image, blob);
+    }
+    ftCloudMeta.uploadedImages[imageKey] = true;
+    ftSaveCloudMeta();
+  }
+}
+async function ftDownloadImagesForRecord(client, userId, record) {
+  if (!record || record.type !== "reference" || !Array.isArray(record.images)) return;
+  for (const image of record.images) {
+    if (!image || !image.id) continue;
+    const blob = await getImageBlob(image.id);
+    if (blob) continue;
+    const { data, error } = await client.storage.from(FT_CLOUD_BUCKET).download(ftImagePath(userId, image.id));
+    if (error) throw new Error("画像「" + (image.name || image.id) + "」のダウンロードに失敗しました：" + error.message);
+    await putImageBlob(image.id, data);
+  }
+}
+async function ftCleanupDeletedImages(client, userId, payload, deleteLocal) {
+  const images = payload && payload.type === "reference" && Array.isArray(payload.images) ? payload.images : [];
+  if (!images.length) return;
+  // 競合コピーなど、別の有効レコードが同じ画像IDを参照している場合は削除しない。
+  const stillUsed = new Set((db || []).filter(x => x.type === "reference").flatMap(x => (x.images || []).map(im => im.id)));
+  const unused = images.filter(x => x && x.id && !stillUsed.has(x.id));
+  const paths = unused.map(x => ftImagePath(userId, x.id));
+  if (paths.length) {
+    const { error } = await client.storage.from(FT_CLOUD_BUCKET).remove(paths);
+    if (error) throw error;
+  }
+  for (const image of unused) delete ftCloudMeta.uploadedImages[userId + "/" + image.id];
+  ftSaveCloudMeta();
+  if (deleteLocal) {
+    for (const image of unused) await deleteImageBlob(image.id);
+  }
+}
+function ftReplaceOrAdd(list, record) {
+  const index = list.findIndex(x => x.id === record.id);
+  if (index >= 0) list[index] = record; else list.push(record);
+}
+function ftPersistMergedDb(nextDb) {
+  ftCloudTrackingPaused = true;
+  try {
+    db = nextDb;
+    localStorage.setItem("ftguide_db", JSON.stringify(db));
+    ftCloudLastSnapshot = ftClone(db);
+  } finally { ftCloudTrackingPaused = false; }
+}
+
+function ftMergeEditsMadeDuringSync(syncStartDb, mergedDb, remoteMap) {
+  const startMap = new Map((syncStartDb || []).map(record => [record.id, record]));
+  const liveDb = ftClone(db || []);
+  const liveMap = new Map(liveDb.map(record => [record.id, record]));
+  const now = new Date().toISOString();
+
+  // 同期開始後に追加・編集されたデータは、同期開始時の内容で上書きしない。
+  for (const [id, liveRecord] of liveMap) {
+    const initialRecord = startMap.get(id);
+    if (initialRecord && ftSame(initialRecord, liveRecord)) continue;
+    const remote = remoteMap.get(id);
+    if (remote && remote.deleted_at) {
+      // 別端末で削除済みなら、端末側の新しい編集は別IDで保護する。
+      const copy = ftMakeConflictCopy(liveRecord);
+      ftReplaceOrAdd(mergedDb, copy);
+      ftCloudMeta.records[copy.id] = { dirty: true, modifiedAt: now, lastRevision: null };
+      const originalIndex = mergedDb.findIndex(record => record.id === id);
+      if (originalIndex >= 0) mergedDb.splice(originalIndex, 1);
+      delete ftCloudMeta.records[id];
+    } else {
+      ftReplaceOrAdd(mergedDb, liveRecord);
+      const previous = ftCloudMeta.records[id] || {};
+      ftCloudMeta.records[id] = { ...previous, dirty: true, modifiedAt: now };
+    }
+  }
+
+  // 同期開始後に端末側で削除されたレコードをマージ結果からも除外する。
+  // save() が記録した tombstone は後続処理でクラウドへ反映する。
+  for (const [id] of startMap) {
+    if (!liveMap.has(id)) {
+      const index = mergedDb.findIndex(record => record.id === id);
+      if (index >= 0) mergedDb.splice(index, 1);
+    }
+  }
+}
+
+function ftRecordPushResult(id, payload, result) {
+  const revision = Number(result.revision);
+  const now = result.updated_at || new Date().toISOString();
+  const tombstone = ftCloudMeta.tombstones[id];
+  if (tombstone) {
+    // アップロード中に削除された場合、直後の削除を今回作成したrevisionに結び付ける。
+    tombstone.lastRevision = revision;
+  } else {
+    const latest = (db || []).find(record => record.id === id);
+    if (latest && ftSame(latest, payload)) {
+      ftCloudMeta.records[id] = { dirty: false, lastRevision: revision, modifiedAt: now };
+    } else if (latest) {
+      const previous = ftCloudMeta.records[id] || {};
+      ftCloudMeta.records[id] = { ...previous, dirty: true, lastRevision: revision, modifiedAt: now };
+    }
+  }
+  ftSaveCloudMeta();
+}
+
+async function ftSyncNow() {
+  if (ftCloudBusy) { ftCloudAgain = true; return; }
+  const client = await ftGetClient();
+  const user = await ftGetSignedUser(client);
+  if (!navigator.onLine) throw new Error("オフラインです。端末内に保存し、再接続後に同期してください。");
+  ftCloudBusy = true;
+  ftSetCloudMessage("同期中…");
+  try {
+    // 同期開始時点のローカルDBを固定し、通信中に行われた編集を後段で再マージする。
+    const syncStartDb = ftClone(db || []);
+    const remoteRows = await ftFetchAllRows(client, user.id);
+    const remoteMap = new Map(remoteRows.map(row => [row.record_id, row]));
+    const nextDb = ftClone(syncStartDb);
+    const localMap = new Map(nextDb.map(record => [record.id, record]));
+    const pushActive = [];
+    const tombstones = Object.entries(ftCloudMeta.tombstones);
+    const tombstoneIds = new Set(tombstones.map(([id]) => id));
+
+    // 先にクラウド側の削除済み行を反映する。端末側に未同期編集があれば別IDの競合コピーとして保護する。
+    for (const row of remoteRows) {
+      if (!row.deleted_at) continue;
+      const local = localMap.get(row.record_id);
+      const state = ftCloudMeta.records[row.record_id] || {};
+      const deletedPayload = ftNormalizePayload(row);
+      if (local && (state.dirty || !ftSame(local, deletedPayload))) {
+        // 旧版端末などでdirty情報がない場合も、クラウド削除内容と違えば端末側を保護する。
+        const copy = ftMakeConflictCopy(local);
+        ftReplaceOrAdd(nextDb, copy);
+        ftCloudMeta.records[copy.id] = { dirty: true, modifiedAt: new Date().toISOString(), lastRevision: null };
+      }
+      if (local) {
+        const i = nextDb.findIndex(x => x.id === row.record_id);
+        if (i >= 0) nextDb.splice(i, 1);
+      }
+      delete ftCloudMeta.records[row.record_id];
+      try { await ftCleanupDeletedImages(client, user.id, row.payload, true); }
+      catch (e) { console.warn("削除済み画像の整理は次回同期で再試行します", e); }
+    }
+
+    // クラウドの有効レコードと端末データを比較する。
+    for (const row of remoteRows) {
+      if (row.deleted_at) continue;
+      const id = row.record_id;
+      if (tombstoneIds.has(id)) continue;
+      const remotePayload = ftNormalizePayload(row);
+      const local = localMap.get(id);
+      const state = ftCloudMeta.records[id] || {};
+      const revision = Number(row.revision || 0);
+      if (!local) {
+        await ftDownloadImagesForRecord(client, user.id, remotePayload);
+        ftReplaceOrAdd(nextDb, remotePayload);
+        ftCloudMeta.records[id] = { dirty: false, lastRevision: revision, modifiedAt: row.updated_at || null };
+      } else if (state.dirty) {
+        if (ftSame(local, remotePayload)) {
+          ftCloudMeta.records[id] = { dirty: false, lastRevision: revision, modifiedAt: row.updated_at || null };
+        } else if (state.lastRevision != null && Number(state.lastRevision) === revision) {
+          pushActive.push({ payload: local, remote: row });
+        } else {
+          // 両端末で異なる編集があった場合は、端末側を別レコードとして残し、クラウド版も保持する。
+          const copy = ftMakeConflictCopy(local);
+          ftReplaceOrAdd(nextDb, copy);
+          ftCloudMeta.records[copy.id] = { dirty: true, modifiedAt: new Date().toISOString(), lastRevision: null };
+          ftReplaceOrAdd(nextDb, remotePayload);
+          ftCloudMeta.records[id] = { dirty: false, lastRevision: revision, modifiedAt: row.updated_at || null };
+        }
+      } else {
+        // 初回接続前から端末にあった旧データはdirty印がないことがある。
+        // 初期サンプルそのもの以外で内容が異なる場合は、上書きせず競合コピーとして残す。
+        const seedRecord = Array.isArray(starter) ? starter.find(x => x.id === id) : null;
+        if (!ftSame(local, remotePayload) && !state.lastRevision && !(seedRecord && ftSame(local, seedRecord))) {
+          const copy = ftMakeConflictCopy(local);
+          ftReplaceOrAdd(nextDb, copy);
+          ftCloudMeta.records[copy.id] = { dirty: true, modifiedAt: new Date().toISOString(), lastRevision: null };
+        }
+        await ftDownloadImagesForRecord(client, user.id, remotePayload);
+        ftReplaceOrAdd(nextDb, remotePayload);
+        ftCloudMeta.records[id] = { dirty: false, lastRevision: revision, modifiedAt: row.updated_at || null };
+      }
+    }
+
+    // 端末側で削除したレコードをクラウドにも反映する。
+    for (const [id, tomb] of tombstones) {
+      const remote = remoteMap.get(id) || null;
+      if (remote && remote.deleted_at) {
+        try { await ftCleanupDeletedImages(client, user.id, remote.payload || tomb.payload, true); }
+        catch (e) { console.warn("削除済み画像の整理は次回同期で再試行します", e); }
+        delete ftCloudMeta.tombstones[id];
+        continue;
+      }
+      if (remote && !remote.deleted_at && tomb.lastRevision != null && Number(tomb.lastRevision) !== Number(remote.revision)) {
+        // 削除前に別端末で更新されていた内容を競合コピーとして残す。
+        const copy = ftMakeConflictCopy(ftNormalizePayload(remote));
+        ftReplaceOrAdd(nextDb, copy);
+        ftCloudMeta.records[copy.id] = { dirty: true, modifiedAt: new Date().toISOString(), lastRevision: null };
+      } else if (remote && !remote.deleted_at && tomb.lastRevision == null) {
+        const copy = ftMakeConflictCopy(ftNormalizePayload(remote));
+        ftReplaceOrAdd(nextDb, copy);
+        ftCloudMeta.records[copy.id] = { dirty: true, modifiedAt: new Date().toISOString(), lastRevision: null };
+      }
+    }
+
+    // クラウドにまだ存在しない端末内レコードを追加する。
+    for (const record of nextDb) {
+      if (tombstoneIds.has(record.id)) continue;
+      if (!remoteMap.has(record.id)) {
+        if (!pushActive.some(x => x.payload.id === record.id)) pushActive.push({ payload: record, remote: null });
+      }
+    }
+
+    ftMergeEditsMadeDuringSync(syncStartDb, nextDb, remoteMap);
+    ftPersistMergedDb(nextDb);
+
+    // クラウド側で既に削除済みの行について、マージ後の参照状況を使って画像を整理する。
+    for (const row of remoteRows) {
+      if (row.deleted_at) {
+        try { await ftCleanupDeletedImages(client, user.id, row.payload, true); }
+        catch (e) { console.warn("削除済み画像の整理は次回同期で再試行します", e); }
+      }
+    }
+
+    // 先に新規・更新レコードを保存。画像原本の転送が成功しなければレコードは確定しない。
+    for (const item of pushActive) {
+      const id = item.payload.id;
+      const current = (db || []).find(record => record.id === id);
+      if (!current || !ftSame(current, item.payload) || ftCloudMeta.tombstones[id]) continue;
+      const result = item.remote
+        ? await ftUpdateRecord(client, user.id, item.payload, item.remote)
+        : await ftPushNewRecord(client, user.id, item.payload);
+      ftRecordPushResult(id, item.payload, result);
+    }
+
+    // 削除をクラウドに反映する。
+    for (const [id, tomb] of Object.entries(ftCloudMeta.tombstones)) {
+      const remote = remoteMap.get(id) || null;
+      await ftPushTombstone(client, user.id, id, tomb, remote);
+      delete ftCloudMeta.tombstones[id];
+      ftSaveCloudMeta();
+    }
+
+    // 競合コピーなど、同期中に新しく作られたレコードを次の一巡で送る。
+    const freshPending = ftClone(db || []).filter(record => ftCloudMeta.records[record.id]?.dirty && !pushActive.some(x => x.payload.id === record.id));
+    for (const record of freshPending) {
+      if (ftCloudMeta.tombstones[record.id]) continue;
+      const current = (db || []).find(item => item.id === record.id);
+      if (!current || !ftSame(current, record)) continue;
+      const exists = remoteMap.get(record.id);
+      const result = exists && !exists.deleted_at
+        ? await ftUpdateRecord(client, user.id, record, exists)
+        : await ftPushNewRecord(client, user.id, record);
+      ftRecordPushResult(record.id, record, result);
+    }
+
+    ftCloudMeta.lastSyncAt = new Date().toISOString();
+    ftSaveCloudMeta();
+    ftCloudLastSnapshot = ftClone(db || []);
+    ftSetCloudMessage("同期完了：" + new Date(ftCloudMeta.lastSyncAt).toLocaleString());
+    render();
+  } catch (error) {
+    ftSetCloudMessage("同期保留：" + (error.message || "エラー"));
+    if (error && (error.code === "42501" || /permission denied/i.test(error.message || ""))) {
+      throw new Error((error.message || "権限エラー") + "\n\nData APIのテーブル権限が不足している場合は、SupabaseのSQL Editorで次を実行します（RLSポリシーはそのまま維持されます）：\nGRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.app_records TO authenticated;");
+    }
+    throw error;
+  } finally {
+    ftCloudBusy = false;
+    if (ftCloudAgain) { ftCloudAgain = false; ftScheduleCloudSync(); }
+    ftSaveCloudMeta();
+  }
+}
+window.syncNow = async function () {
+  try { await ftSyncNow(); alert("同期が完了しました。"); }
+  catch (e) { alert("同期できませんでした：\n" + (e.message || e)); }
+  openBackup();
+};
+
+// 既存のJSONバックアップ・復元を残したまま、クラウド設定と認証を同じ画面に追加。
+openBackup = function () {
+  const c = ftGetCloudConfig();
+  const loggedIn = ftCloudSession && ftCloudSession.user;
+  show(`<button class="small secondary close" onclick="closeModal()">閉じる</button>
+    <h2>データ管理</h2>
+    <p class="muted">端末内保存とJSONバックアップは従来どおり利用できます。クラウド同期はログイン後に実行されます。</p>
+    <div class="card">
+      <div class="row between"><h3 style="margin:0">クラウド同期</h3><span class="pill ${loggedIn ? "green" : "warn"}">${loggedIn ? "ログイン中" : "未ログイン"}</span></div>
+      <p id="ftCloudStatus" class="muted">${esc(ftCloudMessage)}</p>
+      <p class="meta">最終同期：<span id="ftCloudLastSync">${ftCloudMeta.lastSyncAt ? new Date(ftCloudMeta.lastSyncAt).toLocaleString() : "未同期"}</span></p>
+      <label>Supabase Project URL</label><input id="ftCloudUrl" type="url" autocomplete="off" placeholder="https://xxxxxxxx.supabase.co" value="${esc(c.url || "")}">
+      <label>Publishable key（または旧anon key）</label><input id="ftCloudKey" type="password" autocomplete="off" placeholder="Keepメモに保存した公開用キー" value="${esc(c.key || "")}">
+      <p class="muted">Secret key・service_roleキー・DBパスワードは入力しないでください。この端末のブラウザ内に接続設定を保存します。</p>
+      <button class="secondary" onclick="saveCloudSettings()">接続設定を保存</button>
+      <label>アカウント用メールアドレス</label><input id="ftCloudEmail" type="email" autocomplete="username" placeholder="メールアドレス">
+      <label>パスワード</label><input id="ftCloudPassword" type="password" autocomplete="current-password" placeholder="8文字以上">
+      <div class="actions"><button class="green" onclick="cloudSignIn()">ログイン</button><button class="secondary" onclick="cloudSignUp()">新規アカウント登録</button><button class="secondary" onclick="cloudSignOut()">ログアウト</button></div>
+      <p class="muted">スマホとPCは同じSupabaseアカウントでログインしてください。メール確認が有効な場合は、Supabase Authのメール確認を完了してからログインします。</p>
+      <button class="green" style="width:100%;margin-top:8px" onclick="syncNow()" ${loggedIn ? "" : "disabled"}>今すぐ同期</button>
+    </div>
+    <p class="muted">※クラウド接続にはHTTPSで配信されたアプリURLを推奨します。file://で開いたHTMLでは認証メールの戻り先やブラウザ制限により動作しない場合があります。</p>
+    <div class="card">
+      <h3>JSONバックアップ</h3>
+      <p class="muted">参考資料画像の原本も含めてバックアップします。</p>
+      <button class="green" onclick="exportData()">全件バックアップ（JSON）</button>
+      <label>JSONファイルから復元・追加</label><input type="file" id="file" accept=".json,application/json">
+      <button class="secondary" onclick="importData()">読み込み</button>
+      <div class="dangerzone"><button class="red" onclick="clearAll()">全データ削除</button></div>
+    </div>`);
+  ftSetCloudMessage(ftCloudMessage);
+};
+
+// 起動時は端末内機能を優先し、SDKと通信は設定済み・オンライン時だけ行う。
+window.addEventListener("online", () => {
+  ftSetCloudMessage("オンラインに復帰しました。接続を確認します…");
+  const c = ftGetCloudConfig();
+  if (c.url && c.key && !ftCloudSession) {
+    ftGetClient().then(client => client.auth.getSession()).then(({ data, error }) => {
+      if (error) throw error;
+      ftCloudSession = data.session || null;
+      if (ftCloudSession) return ftCheckCloudOwner(ftCloudSession.user).then(() => ftScheduleCloudSync());
+      ftSetCloudMessage("オンライン：ログイン後に同期できます。");
+    }).catch(e => ftSetCloudMessage("再接続待ち：" + (e.message || "通信を確認してください")));
+  } else {
+    ftScheduleCloudSync();
+  }
+});
+window.addEventListener("offline", () => ftSetCloudMessage("オフライン：端末内に保存中。再接続時に同期します。"));
+(function ftRestoreCloudSession() {
+  const c = ftGetCloudConfig();
+  if (!c.url || !c.key) return;
+  ftGetClient().then(client => client.auth.getSession()).then(({ data, error }) => {
+    if (error) throw error;
+    ftCloudSession = data.session || null;
+    if (ftCloudSession) ftCheckCloudOwner(ftCloudSession.user).then(() => ftScheduleCloudSync()).catch(e => ftSetCloudMessage(e.message));
+    else ftSetCloudMessage("接続設定済み：ログインしてください。");
+  }).catch(e => ftSetCloudMessage("接続準備中：" + (e.message || "通信を確認してください")));
+})();
+
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("オフライン機能の登録に失敗しました", err)));
+}
+</script></body></html>
