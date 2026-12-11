@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>機能訓練実務ノート</title>
 <style>
+body[data-ft-ready="false"] main,body[data-ft-ready="false"] footer{visibility:hidden}
 :root{--ink:#182a36;--muted:#6b7280;--line:#e4e7eb;--bg:#f5f7f8;--green:#287653;--greenbg:#e4f1e9;--blue:#536ca8;--warn:#b97718;--red:#b54141}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:#1d2730}
 header{background:var(--ink);color:white;padding:20px 18px 16px}header small{color:#b7d0df;letter-spacing:.12em}header h1{margin:6px 0;font-size:24px}header p{margin:0;color:#d3dfe7;font-size:13px}
@@ -68,7 +69,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffee;border-top:1p
 }
 </style>
 </head>
-<body>
+<body data-ft-ready="false">
 <header><small>FUNCTIONAL TRAINING NOTE</small><h1>機能訓練実務ノート</h1><p>現場で調べる・学ぶ・記録する・管理する</p></header>
 <main>
 <div class="search"><input id="search" placeholder="知識・利用者・業務を検索…" oninput="render()"></div>
@@ -85,15 +86,27 @@ const starter=[
 {type:"knowledge",id:"k1",category:cats[1],title:"バーセルインデックス（BI）",summary:"日常生活動作（ADL）の自立度を評価する指標。",basic:"10項目から構成され、食事、移乗、整容、トイレ動作、入浴、歩行、階段、着替え、排便、排尿などを評価する。",points:"点数だけでなく、実際にどのような介助を必要としているかを観察する。",observations:"介助量、使用器具、安全性、動作の一貫性、環境条件など。",caution:"評価時の条件を記録する。点数だけで能力を判断しない。",record:"評価点に加え、実際の動作・介助状況を具体的に記載する。",references:"根拠資料確認待ち",checked:"未確認",tags:["ADL","評価"],favorite:false},
 {type:"knowledge",id:"k2",category:cats[2],title:"訓練前の体調確認",summary:"訓練開始前に体調・安全性を確認する基本手順。",basic:"訓練前の体調、表情、呼吸、訴え、活動性などを確認し、その日の訓練内容を調整する。",points:"普段との違いを把握し、異常が疑われる場合は無理に実施しない。",observations:"顔色、呼吸状態、疲労感、疼痛、めまい、意識状態、必要に応じてバイタルなど。",caution:"施設基準・医療職の指示・状態に応じて中止や相談を判断する。",record:"訓練前の状態、変更理由、対応、経過を記録する。",references:"施設内安全管理基準確認待ち",checked:"未確認",tags:["安全管理","訓練前"],favorite:false}
 ];
-let db=load();let view="home";let calDate=new Date();let selectedDate=localDate(calDate);
-function load(){try{let x=JSON.parse(localStorage.getItem("ftguide_db"));return x&&Array.isArray(x)?x:starter}catch(e){return starter}}
-function save(){localStorage.setItem("ftguide_db",JSON.stringify(db))}
+let db=[];let view="home";let calDate=new Date();let selectedDate=localDate(calDate);
+function load(storageKey="ftguide_db",fallback=starter){try{let x=JSON.parse(localStorage.getItem(storageKey));return x&&Array.isArray(x)?x:fallback}catch(e){return fallback}}
+function save(){localStorage.setItem(window.ftActiveDbStorageKey||"ftguide_db",JSON.stringify(db))}
 // 画像の原本はIndexedDBに保存し、一覧用の小さなサムネイルだけを通常データに保持する。
 const IMAGE_DB_NAME="ftguide_images_v1",IMAGE_STORE="images";
+let ftImageNamespace="legacy";
+let ftAllowLegacyImageRead=true;
+function ftImageStorageKey(id){return ftImageNamespace+"::"+id}
 function imageDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(IMAGE_DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(IMAGE_STORE))req.result.createObjectStore(IMAGE_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-async function putImageBlob(id,blob){const d=await imageDB();return new Promise((resolve,reject)=>{const tx=d.transaction(IMAGE_STORE,"readwrite");tx.objectStore(IMAGE_STORE).put(blob,id);tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>{d.close();reject(tx.error)}})}
-async function getImageBlob(id){const d=await imageDB();return new Promise((resolve,reject)=>{const tx=d.transaction(IMAGE_STORE,"readonly"),req=tx.objectStore(IMAGE_STORE).get(id);req.onsuccess=()=>{d.close();resolve(req.result||null)};req.onerror=()=>{d.close();reject(req.error)}})}
-async function deleteImageBlob(id){const d=await imageDB();return new Promise((resolve,reject)=>{const tx=d.transaction(IMAGE_STORE,"readwrite");tx.objectStore(IMAGE_STORE).delete(id);tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>{d.close();reject(tx.error)}})}
+async function putImageBlob(id,blob){const d=await imageDB();return new Promise((resolve,reject)=>{const tx=d.transaction(IMAGE_STORE,"readwrite");tx.objectStore(IMAGE_STORE).put(blob,ftImageStorageKey(id));tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>{d.close();reject(tx.error)}})}
+async function getImageBlob(id){
+  const d=await imageDB();
+  const scoped=await new Promise((resolve,reject)=>{const tx=d.transaction(IMAGE_STORE,"readonly"),req=tx.objectStore(IMAGE_STORE).get(ftImageStorageKey(id));req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});
+  if(scoped){d.close();return scoped}
+  let legacy=null;
+  if(ftAllowLegacyImageRead){legacy=await new Promise((resolve,reject)=>{const tx=d.transaction(IMAGE_STORE,"readonly"),req=tx.objectStore(IMAGE_STORE).get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})}
+  d.close();
+  if(legacy){await putImageBlob(id,legacy);return legacy}
+  return null;
+}
+async function deleteImageBlob(id){const d=await imageDB();return new Promise((resolve,reject)=>{const tx=d.transaction(IMAGE_STORE,"readwrite"),store=tx.objectStore(IMAGE_STORE);store.delete(ftImageStorageKey(id));if(ftAllowLegacyImageRead)store.delete(id);tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>{d.close();reject(tx.error)}})}
 function fileDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(file)})}
 async function makeThumb(file){const url=await fileDataURL(file);const img=new Image();img.src=url;await new Promise((res,rej)=>{img.onload=res;img.onerror=rej});const max=360,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);return c.toDataURL("image/jpeg",0.78)}
 function imageMarkup(r){const imgs=r.images||[];if(!imgs.length)return "";return `<div class="ref-thumbs">${imgs.map(im=>`<span class="ref-image-item"><img class="ref-thumb" src="${im.thumb||""}" alt="${esc(im.name)}" onclick="openReferenceImage('${r.id}','${im.id}')"><small>${esc(im.name)}</small></span>`).join("")}</div>`}
@@ -222,10 +235,10 @@ function show(s){document.getElementById("sheet").innerHTML=s;document.getElemen
 function closeModal(){document.getElementById("modal").classList.remove("show")}
 function inputField(n,l,v,req=false){return `<label>${l}</label><input name="${n}" value="${esc(v||"")}" ${req?"required":""}>`}
 function areaField(n,l,v){return `<label>${l}</label><textarea name="${n}">${esc(v||"")}</textarea>`}
-render();
+// 初回表示は認証状態とアカウント別データ領域の確定後に行う。
 </script>
 <script>
-/* Cloud sync extension for 機能訓練実務ノート */
+/* Cloud sync extension for 機能訓練実務ノート - account-scoped local storage release v2 */
 const FT_CLOUD_CONFIG_KEY = "ftguide_supabase_config_v1";
 const FT_CLOUD_META_KEY = "ftguide_sync_meta_v1";
 const FT_CLOUD_OWNER_PREFIX = "ftguide_cloud_owner_v1:";
@@ -239,20 +252,26 @@ let ftCloudBusy = false;
 let ftCloudAgain = false;
 let ftCloudTimer = null;
 let ftCloudTrackingPaused = false;
-let ftCloudLastSnapshot = JSON.parse(JSON.stringify(db || []));
+let ftCloudLastSnapshot = [];
 let ftCloudMeta = ftLoadCloudMeta();
 let ftCloudAuthSubscription = null;
+let ftActiveDbStorageKey = null;
+let ftActiveMetaStorageKey = FT_CLOUD_META_KEY;
+let ftActiveDataScope = "boot-pending";
+let ftDataContextReady = false;
+let ftContextSwitching = false;
+let ftLegacyMigrationNotice = "";
 
-function ftLoadCloudMeta() {
+function ftLoadCloudMeta(storageKey=FT_CLOUD_META_KEY) {
   try {
-    const v = JSON.parse(localStorage.getItem(FT_CLOUD_META_KEY) || "{}");
+    const v = JSON.parse(localStorage.getItem(storageKey) || "{}");
     return { records: v.records || {}, tombstones: v.tombstones || {}, uploadedImages: v.uploadedImages || {}, lastSyncAt: v.lastSyncAt || null };
   } catch (_) {
     return { records: {}, tombstones: {}, uploadedImages: {}, lastSyncAt: null };
   }
 }
 function ftSaveCloudMeta() {
-  localStorage.setItem(FT_CLOUD_META_KEY, JSON.stringify(ftCloudMeta));
+  localStorage.setItem(ftActiveMetaStorageKey || FT_CLOUD_META_KEY, JSON.stringify(ftCloudMeta));
 }
 function ftGetCloudConfig() {
   try { return JSON.parse(localStorage.getItem(FT_CLOUD_CONFIG_KEY) || "null") || {}; }
@@ -268,6 +287,82 @@ function ftSame(a, b) { return ftStable(a) === ftStable(b); }
 function ftCloudOwnerKey() {
   const c = ftGetCloudConfig();
   return FT_CLOUD_OWNER_PREFIX + (c.url || "");
+}
+function ftHasStoredCloudOwnerBinding() {
+  return Object.keys(localStorage).some(key => key.startsWith(FT_CLOUD_OWNER_PREFIX) && !!localStorage.getItem(key));
+}
+function ftProjectStorageId() {
+  const url = ftGetCloudConfig().url || "local";
+  try { return new URL(url).hostname.split(".")[0]; } catch (_) { return "local"; }
+}
+function ftAccountStorageKeys(userId) {
+  const prefix = "ftguide_v2:" + ftProjectStorageId() + ":" + encodeURIComponent(userId);
+  return { scope: "account:" + ftProjectStorageId() + ":" + userId, db: prefix + ":db", meta: prefix + ":meta", images: prefix };
+}
+function ftGuestStorageKeys() {
+  const prefix = "ftguide_v2:" + ftProjectStorageId() + ":guest";
+  return { scope: "guest:" + ftProjectStorageId(), db: prefix + ":db", meta: prefix + ":meta", images: prefix };
+}
+function ftReadJsonArray(key, fallback=[]) {
+  try { const value = JSON.parse(localStorage.getItem(key) || "null"); return Array.isArray(value) ? value : fallback; }
+  catch (_) { return fallback; }
+}
+function ftPersistActiveDataContext() {
+  if (!ftDataContextReady || !ftActiveDbStorageKey) return;
+  localStorage.setItem(ftActiveDbStorageKey, JSON.stringify(db || []));
+  ftSaveCloudMeta();
+}
+function ftMigrateLegacyDataForOwner(userId, keys) {
+  const legacyOwner = localStorage.getItem(ftCloudOwnerKey());
+  if (!legacyOwner || legacyOwner !== userId) return false;
+  // コピーのみ。旧キーはロールバック用に残し、削除しない。
+  if (localStorage.getItem(keys.db) === null) {
+    const legacyDb = localStorage.getItem("ftguide_db");
+    if (legacyDb !== null) localStorage.setItem(keys.db, legacyDb);
+  }
+  if (localStorage.getItem(keys.meta) === null) {
+    const legacyMeta = localStorage.getItem(FT_CLOUD_META_KEY);
+    if (legacyMeta !== null) localStorage.setItem(keys.meta, legacyMeta);
+  }
+  return true;
+}
+function ftActivateDataContext(keys, options={}) {
+  if (ftActiveDataScope === keys.scope && ftDataContextReady) return;
+  ftPersistActiveDataContext();
+  ftContextSwitching = true;
+  ftCloudTrackingPaused = true;
+  ftActiveDataScope = keys.scope;
+  ftActiveDbStorageKey = keys.db;
+  ftActiveMetaStorageKey = keys.meta;
+  ftImageNamespace = keys.images;
+  ftAllowLegacyImageRead = !!options.allowLegacyImages;
+  db = ftReadJsonArray(keys.db, options.fallback || []);
+  ftCloudMeta = ftLoadCloudMeta(keys.meta);
+  ftCloudLastSnapshot = ftClone(db);
+  ftDataContextReady = true;
+  ftCloudTrackingPaused = false;
+  ftContextSwitching = false;
+  closeImageViewer();
+  render();
+}
+function ftActivateUserContext(user) {
+  if (!user || !user.id) throw new Error("ログインユーザーを確認できません");
+  const keys = ftAccountStorageKeys(user.id);
+  const migrated = ftMigrateLegacyDataForOwner(user.id, keys);
+  if (!migrated && localStorage.getItem(keys.db) === null) {
+    ftLegacyMigrationNotice = "このアカウントに紐づく端末データはありません。旧データは所有者を確認できないため、自動移行していません。必要な場合はメインアカウントでログインしてください。";
+  } else {
+    ftLegacyMigrationNotice = "";
+  }
+  ftActivateDataContext(keys, { allowLegacyImages: migrated, fallback: [] });
+}
+function ftActivateGuestContext() {
+  ftLegacyMigrationNotice = "ログアウト中の表示です。アカウントのデータは表示していません。";
+  ftActivateDataContext(ftGuestStorageKeys(), { allowLegacyImages: false, fallback: [] });
+}
+function ftActivateLegacyLocalContext() {
+  ftLegacyMigrationNotice = "";
+  ftActivateDataContext({ scope: "legacy-local", db: "ftguide_db", meta: FT_CLOUD_META_KEY, images: "legacy" }, { allowLegacyImages: true, fallback: starter });
 }
 function ftSetCloudMessage(message) {
   ftCloudMessage = message;
@@ -286,7 +381,7 @@ function ftScheduleCloudSync() {
 // 既存のsave()を拡張し、変更差分だけを端末内の同期キューへ記録する。
 const ftOriginalSave = save;
 save = function () {
-  try { localStorage.setItem("ftguide_db", JSON.stringify(db)); }
+  try { localStorage.setItem(ftActiveDbStorageKey || "ftguide_db", JSON.stringify(db)); }
   catch (e) { alert("端末内の保存に失敗しました。空き容量を確認してください。"); throw e; }
   if (!ftCloudTrackingPaused) {
     const before = new Map((ftCloudLastSnapshot || []).map(x => [x.id, x]));
@@ -347,25 +442,29 @@ async function ftGetClient() {
     ftCloudAuthSubscription = null;
     const authResult = ftCloudClient.auth.onAuthStateChange((event, session) => {
       ftCloudSession = session || null;
-      if (session) {
-        setTimeout(() => {
-          try { ftCheckCloudOwner(session.user).then(() => ftScheduleCloudSync()).catch(err => ftSetCloudMessage(err.message)); }
-          catch (_) {}
-        }, 0);
-      }
-      ftSetCloudMessage(session ? "ログイン中：" + (session.user.email || "ユーザー") : "ログアウト中");
+      // INITIAL_SESSION は起動処理が getSession() 後にデータ領域を選ぶ。
+      if (event === "INITIAL_SESSION") return;
+      setTimeout(() => {
+        try {
+          if (session && session.user) {
+            ftActivateUserContext(session.user);
+            ftSetCloudMessage("ログイン中：" + (session.user.email || "ユーザー"));
+            ftScheduleCloudSync();
+          } else {
+            ftActivateGuestContext();
+            ftSetCloudMessage("ログアウト中：アカウントのデータは非表示です。");
+          }
+        } catch (err) { ftSetCloudMessage("アカウント切替を保留しました：" + (err.message || err)); }
+      }, 0);
     });
     ftCloudAuthSubscription = authResult.data.subscription;
   }
   return ftCloudClient;
 }
 async function ftCheckCloudOwner(user) {
-  const key = ftCloudOwnerKey();
-  const bound = localStorage.getItem(key);
-  if (bound && bound !== user.id) {
-    throw new Error("この端末のデータは別のSupabaseアカウントに紐づいています。同じアカウントでログインしてください。データ混在を防ぐため同期を停止しました。");
-  }
-  if (!bound) localStorage.setItem(key, user.id);
+  // 旧版の所有者IDは既存ローカルデータの移行先判定にだけ使用する。
+  // 別ユーザーのログイン自体は拒否せず、別の保存領域へ切り替える。
+  return !!(user && user.id);
 }
 async function ftGetSignedUser(client) {
   const { data, error } = await client.auth.getUser();
@@ -393,8 +492,11 @@ window.saveCloudSettings = function (event) {
   if (!key || privilegedKey) {
     alert("Publishable key（または旧anon key）を入力してください。Secret key / service_role keyは使用できません。"); return;
   }
+  ftPersistActiveDataContext();
+  if (ftCloudAuthSubscription && typeof ftCloudAuthSubscription.unsubscribe === "function") ftCloudAuthSubscription.unsubscribe();
   localStorage.setItem(FT_CLOUD_CONFIG_KEY, JSON.stringify({ url, key }));
-  ftCloudClient = null; ftCloudClientUrl = ""; ftCloudSession = null;
+  ftCloudClient = null; ftCloudClientUrl = ""; ftCloudSession = null; ftCloudAuthSubscription = null;
+  ftActivateGuestContext();
   ftSetCloudMessage("接続設定を保存しました。ログインしてください。");
   openBackup();
 };
@@ -409,7 +511,7 @@ window.cloudSignUp = async function () {
     const { data, error } = await client.auth.signUp({ email, password, options });
     if (error) throw error;
     ftCloudSession = data.session || null;
-    if (data.user && data.session) await ftCheckCloudOwner(data.user);
+    if (data.user && data.session) ftActivateUserContext(data.user);
     openBackup();
     alert(data.session ? "アカウントを作成してログインしました。" : "確認メールを送信しました。メール内のリンクで確認後、アプリに戻ってログインしてください。メール確認後の戻り先はSupabaseのAuth URL設定に従います。");
     if (data.session) ftScheduleCloudSync();
@@ -424,9 +526,10 @@ window.cloudSignIn = async function () {
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error) throw error;
     ftCloudSession = data.session || null;
-    await ftCheckCloudOwner(data.user);
+    ftActivateUserContext(data.user);
     openBackup();
     ftSetCloudMessage("ログイン済み：" + (data.user.email || "ユーザー"));
+    render();
     await ftSyncNow();
   } catch (e) { alert("ログインまたは同期に失敗しました：" + (e.message || e)); }
 };
@@ -436,7 +539,8 @@ window.cloudSignOut = async function () {
     const { error } = await client.auth.signOut();
     if (error) throw error;
     ftCloudSession = null;
-    ftSetCloudMessage("ログアウトしました。端末内データは保持されています。");
+    ftActivateGuestContext();
+    ftSetCloudMessage("ログアウトしました。アカウントのデータは端末内に保存し、画面から隠しました。");
     openBackup();
   } catch (e) { alert("ログアウトに失敗しました：" + (e.message || e)); }
 };
@@ -616,7 +720,7 @@ function ftPersistMergedDb(nextDb) {
   ftCloudTrackingPaused = true;
   try {
     db = nextDb;
-    localStorage.setItem("ftguide_db", JSON.stringify(db));
+    localStorage.setItem(ftActiveDbStorageKey || "ftguide_db", JSON.stringify(db));
     ftCloudLastSnapshot = ftClone(db);
   } finally { ftCloudTrackingPaused = false; }
 }
@@ -680,6 +784,7 @@ async function ftSyncNow() {
   if (ftCloudBusy) { ftCloudAgain = true; return; }
   const client = await ftGetClient();
   const user = await ftGetSignedUser(client);
+  if (ftActiveDataScope !== ftAccountStorageKeys(user.id).scope) ftActivateUserContext(user);
   if (!navigator.onLine) throw new Error("オフラインです。端末内に保存し、再接続後に同期してください。");
   ftCloudBusy = true;
   ftSetCloudMessage("同期中…");
@@ -860,7 +965,7 @@ openBackup = function () {
     <p class="muted">端末内保存とJSONバックアップは従来どおり利用できます。クラウド同期はログイン後に実行されます。</p>
     <div class="card">
       <div class="row between"><h3 style="margin:0">クラウド同期</h3><span class="pill ${loggedIn ? "green" : "warn"}">${loggedIn ? "ログイン中" : "未ログイン"}</span></div>
-      <p id="ftCloudStatus" class="muted">${esc(ftCloudMessage)}</p>
+      <p id="ftCloudStatus" class="muted">${esc(ftCloudMessage)}</p>${ftLegacyMigrationNotice?`<p class="muted">${esc(ftLegacyMigrationNotice)}</p>`:""}
       <p class="meta">最終同期：<span id="ftCloudLastSync">${ftCloudMeta.lastSyncAt ? new Date(ftCloudMeta.lastSyncAt).toLocaleString() : "未同期"}</span></p>
       <label>Supabase Project URL</label><input id="ftCloudUrl" type="url" autocomplete="off" placeholder="https://xxxxxxxx.supabase.co" value="${esc(c.url || "")}">
       <label>Publishable key（または旧anon key）</label><input id="ftCloudKey" type="password" autocomplete="off" placeholder="Keepメモに保存した公開用キー" value="${esc(c.key || "")}">
@@ -888,28 +993,55 @@ openBackup = function () {
 window.addEventListener("online", () => {
   ftSetCloudMessage("オンラインに復帰しました。接続を確認します…");
   const c = ftGetCloudConfig();
-  if (c.url && c.key && !ftCloudSession) {
+  if (c.url && c.key) {
     ftGetClient().then(client => client.auth.getSession()).then(({ data, error }) => {
       if (error) throw error;
       ftCloudSession = data.session || null;
-      if (ftCloudSession) return ftCheckCloudOwner(ftCloudSession.user).then(() => ftScheduleCloudSync());
-      ftSetCloudMessage("オンライン：ログイン後に同期できます。");
+      if (ftCloudSession) {
+        ftActivateUserContext(ftCloudSession.user);
+        ftScheduleCloudSync();
+      } else {
+        ftActivateGuestContext();
+        ftSetCloudMessage("オンライン：ログイン後にアカウント別データを表示します。");
+      }
     }).catch(e => ftSetCloudMessage("再接続待ち：" + (e.message || "通信を確認してください")));
-  } else {
-    ftScheduleCloudSync();
   }
 });
-window.addEventListener("offline", () => ftSetCloudMessage("オフライン：端末内に保存中。再接続時に同期します。"));
-(function ftRestoreCloudSession() {
+window.addEventListener("offline", () => ftSetCloudMessage("オフライン：ログイン済みアカウントの端末内データを保持します。再接続時に同期します。"));
+
+async function ftBootAccountIsolation() {
   const c = ftGetCloudConfig();
-  if (!c.url || !c.key) return;
-  ftGetClient().then(client => client.auth.getSession()).then(({ data, error }) => {
-    if (error) throw error;
-    ftCloudSession = data.session || null;
-    if (ftCloudSession) ftCheckCloudOwner(ftCloudSession.user).then(() => ftScheduleCloudSync()).catch(e => ftSetCloudMessage(e.message));
-    else ftSetCloudMessage("接続設定済み：ログインしてください。");
-  }).catch(e => ftSetCloudMessage("接続準備中：" + (e.message || "通信を確認してください")));
-})();
+  try {
+    if (!c.url || !c.key) {
+      ftCloudSession = null;
+      // 接続設定だけが消えた場合でも、旧アカウントのローカルデータを未認証で表示しない。
+      if (ftHasStoredCloudOwnerBinding()) ftActivateGuestContext();
+      else ftActivateLegacyLocalContext();
+    } else {
+      const client = await ftGetClient();
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      ftCloudSession = data.session || null;
+      if (ftCloudSession && ftCloudSession.user) {
+        ftActivateUserContext(ftCloudSession.user);
+        ftSetCloudMessage("ログイン中：" + (ftCloudSession.user.email || "ユーザー"));
+      } else {
+        ftActivateGuestContext();
+        ftSetCloudMessage("未ログイン：アカウントのデータは表示していません。");
+      }
+    }
+  } catch (error) {
+    // 認証状態を確定できない場合は個人データを読み込まず、空のゲスト領域に退避する。
+    ftCloudSession = null;
+    ftActivateGuestContext();
+    ftSetCloudMessage("認証状態を確認できません。個人データの表示を停止しました：" + (error.message || error));
+  } finally {
+    document.body.dataset.ftReady = "true";
+    render();
+    if (ftCloudSession) ftScheduleCloudSync();
+  }
+}
+ftBootAccountIsolation();
 
 </script>
 <script>
